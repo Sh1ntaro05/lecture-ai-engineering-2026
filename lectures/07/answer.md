@@ -88,20 +88,60 @@
 
 <!-- 実装まで進んだら書きます。 -->
 
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
+- 変更したところと理由：`maxTokens`を512から1024に変更.返事が長い場合に途中でと切れてしまうため．
+- plan の差分（最後の行と、変わるリソース）：`0 to add, 1 to change, 0 to destroy.`
+- 変更の前後の結果（同じ質問での違い）： 変更前は出力内容が途中で切れていたが，変更後は出力トークン数が804で512を超える出力をすることができることを確認した．
+- 戻し方と、戻した結果：再び`maxTokens`を512にした．
+```bash
+git restore simplechat/lambda/index.py
+cd simplechat/terraform
+terraform plan -out=day7.tfplan
+terraform apply day7.tfplan
+```
+戻した結果，また出力トークン数が512を超えて途中で途切れた．
 
 ### 発展1 の記録
 
 <!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-- 接続先と、使ったモデル：
+- 接続先と、使ったモデル：Gemini API（無料枠のキー）、`gemini-3.5-flash-lite`
 - API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
+  - 呼び出し先：`POST https://generativelanguage.googleapis.com/v1beta/models/<モデル>:generateContent`
+  - 認証：ヘッダー `x-goog-api-key`
+  - リクエスト：`contents`（役割は `user`・`model`、本文は `parts[].text`）、`generationConfig`（`maxOutputTokens` 512、`temperature` 0.7、`topP` 0.9）
+  - レスポンス：回答は `candidates[0].content.parts[].text`、終了理由は `candidates[0].finishReason`、トークン数は `usageMetadata`
+  - 画面とやりとりする `conversationHistory` の役割は `assistant` のままにし、Gemini に送るときだけ `model` に変える
+- API キーの渡し方：AWS CLI で Secrets Manager の `simplechat/gemini-api-key` に保存。Terraform は `data` でシークレットを参照し、Lambda の実行ロールにこのシークレットだけの `secretsmanager:GetSecretValue` を付け、環境変数 `GEMINI_SECRET_ARN` で ARN を渡す。Lambda は読み出したキーをグローバル変数に保持する
+- plan の差分：`Plan: 1 to add, 1 to change, 0 to destroy.`（追加は `aws_iam_role_policy.chat_lambda_gemini_secret`、更新は `aws_lambda_function.chat` の `source_code_hash` と環境変数 `MODEL_ID`・`GEMINI_SECRET_ARN`）。Bedrock の権限は残した
+- 観測した失敗と、その原因・修正の根拠（デプロイ前に、失敗の条件をわざと作って確かめた。`index.py` の試験では Secrets Manager を偽物に置き換え、Gemini API は実際に呼んだ）：
+
+| 条件 | Gemini API の応答 | 原因と、コードでの扱い |
+|---|---|---|
+| `MODEL_ID` が Bedrock のモデル ID のまま | 404 `NOT_FOUND` | モデル名が違う。`terraform.tfvars` の `model_id` を変える。画面には 502 を返す |
+| 不正な API キー | 400 `API_KEY_INVALID` | 認証の失敗でも 401 ではなく 400 だったので、本文の `reason` をログに残す。画面には 502 を返す |
+| API キーのヘッダーなし（`curl`） | 403 `PERMISSION_DENIED` | 認証のヘッダー `x-goog-api-key` が必要 |
+| Bedrock と同じ `messages` を送る（`curl`） | 400 `Unknown name "messages"` | 入力の形が違う。`contents` に変換する |
+| 待ち時間の上限を 0.01 秒にする | （こちらで打ち切り） | 通常の上限は 25 秒（API Gateway の 29 秒より短くする）。画面には 504 を返す |
+
+  429（利用の上限）は観測していない（コードでは画面に 429 を返す）。
+
+- 画面からの確認（ログインして 2 問を送り、どちらも回答が返った）：
+
+| 質問 | `finishReason` | 入力 / 出力トークン | Duration |
+|---|---|---|---|
+| 1 問目 | `MAX_TOKENS` | 20 / 508 | 4655 ms |
+| 2 問目（会話の続き） | `MAX_TOKENS` | 550 / 508 | 5307 ms |
+
+  どちらも `maxOutputTokens` 512 の上限で、回答が文の途中で切れた（HTTP は 200 なので、画面ではエラーにならない）。直すなら、`maxOutputTokens` を増やすか、短く答えるように指示する。今回はコードを変えていない。2 問目は会話の履歴が加わり、入力トークンが 20 から 550 に増えた。
+
+- 動作の結果（Lambda のログなど）：`aws lambda invoke` で 2 問を送り、どちらも 200。ログインのトークンなしで API を呼ぶと 401。ログ（回答の本文は省略）：
+
+| 質問 | `Using model:` | `finishReason` | 入力 / 出力トークン | Duration | Max Memory Used |
+|---|---|---|---|---|---|
+| Hello | `gemini-3.5-flash-lite` | `STOP` | 2 / 9 | 5722 ms（Init 335 ms） | 91 MB |
+| 桃太郎の話を3行で教えて | `gemini-3.5-flash-lite` | `STOP` | 9 / 47 | 4010 ms | 91 MB |
+
+- AI ツールを使った箇所：Claude Code が、コードと Terraform の変更、上の失敗の試験、シークレットの作成、plan・apply、`aws lambda invoke` とログの確認、この記録の下書きを行った。自分で確かめた範囲：公開 URL の画面にログインして質問し、回答が返ること
 - 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
 ### 発展2 の記録
