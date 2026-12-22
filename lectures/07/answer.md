@@ -1,76 +1,79 @@
-# Lecture 07 answers
+# 第7回 解答
 
-## Exercise
+## 演習
 
-<!-- Leave unfinished steps blank. Omit account IDs, emails, tokens, passwords and public app URLs. The STS ARN includes your email. Copy plan excerpts using the redacted command from STEP 3 item 5. -->
+<!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-Paste the filtered plan from STEP 3 item 5.
-
-- STEP 3 final plan line
-- STEP 3 block from `# aws_lambda_function.chat will be created` through the closing brace
+- STEP 3 の plan の最後の行：
+- STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
 
 ```
 
-- STEP 4 final apply line
-- STEP 4 `cloudfront_distribution_id`
-- STEP 5 unauthenticated API result (first curl line)
-- STEP 5 Lambda logs (filtered using the command in the exercise)
+- STEP 4 の apply の最後の行：
+- STEP 4 の `cloudfront_distribution_id`：
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
 
 ```
 
-- Observations and questions
+- 気づき・疑問：
 
-## Homework
+## 宿題
 
-<!-- Proceed in order and submit what you complete. -->
+<!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- Progress (Basic / Implementation / Advanced 1 / Advanced 2)
-- Work performed
-- Basic results (operation, access, architecture and monthly estimate)
-- Where you used AI and what you verified yourself
-- Observations and questions
+- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- やったこと：
+- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+- AI ツールを使った箇所と、自分で確かめた範囲：
+- 気づき・疑問：
 
-### Implementation
+### 実装 の記録
 
-- Change and reason
-- Plan differences (final line and changed resources)
-- Before/after results for the same question
-- Rollback procedure and result
+<!-- 実装まで進んだら書きます。 -->
 
-### Advanced 1
+- 変更したところと理由：
+- plan の差分（最後の行と、変わるリソース）：
+- 変更の前後の結果（同じ質問での違い）：
+- 戻し方と、戻した結果：
 
-- Provider and model
-- API details (authentication and request/response format)
-- How the API key was provided (omit the key)
-- Observed failure and evidence for its cause and fix
-- Results (for example Lambda logs)
-- Restoration before Advanced 2 (final plan line and `Using model:`)
+### 発展1 の記録
 
-### Advanced 2
+<!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
 
-<!-- Redact IDs and emails. Use the redacted STEP 3 command for plan excerpts. -->
+- 接続先と、使ったモデル：
+- API の仕様（認証・リクエストとレスポンスの形）：
+- API キーの渡し方：
+- 観測した失敗と、その原因・修正の根拠：
+- 動作の結果（Lambda のログなど）：
+- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
 
-- 2-1 criteria set before Green
-- 2-1 Green change
-- 2-1 final plan lines for alias, canary, switch and rollback
-- 2-1 canary counts by version and observed differences
-- 2-1 switch or rollback decision and reason
-- 2-1 rollback time
-- 2-1 drift after changing the alias outside Terraform and how you reconciled it
-- 2-2 AI used and prompt
-- 2-2 deployment report and decision
-- 2-2 canary report and decision
-- 2-2 switch report and decision
-- 2-2 AI mistakes or rule violations and differences from 2-1
+### 発展2 の記録
 
-## Cleanup
+<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
 
-<!-- Complete and push when done with AWS. If continuing beyond the deadline, record the planned cleanup date and update this section afterward. -->
+- 2-1 判断の基準（Green を出す前に決めたもの）：
+- 2-1 Green の変更：
+- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
+- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
+- 2-1 切り替えたか、切り戻したか、その理由：
+- 2-1 切り戻しにかかった時間：
+- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
+- 2-2 使った AI と、指示（貼り付け）：
+- 2-2 ① デプロイの報告と、自分の判断：
+- 2-2 ② カナリアの状況の報告と、自分の判断：
+- 2-2 ③ 切り替えの報告と、自分の判断：
+- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
 
-- Cleanup status (done / scheduled, with date)
-- Final `terraform destroy` line
-- Final state bucket deletion line (redact the account ID)
+## 片付け
+
+<!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
+     期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
+
+- 片付けの状況：済 / 後で行う（予定の時期：　　）
+- `terraform destroy` の最後の行：
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：

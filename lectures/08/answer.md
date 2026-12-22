@@ -1,18 +1,18 @@
-# Lecture 08 answers
+# 第8回 解答
 
-## Exercise
+## 演習
 
-<!-- Leave incomplete steps blank. -->
+<!-- 終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 1–3 decisions (pass / fail):
-- Why STEP 2 failed, based on the runs and traces:
-- Notes or questions:
+- STEP 1〜3 の判定（合格／不合格）：STEP1,3は合格．STEP2はINSTRUCTIONSを変更したため不合格
+- STEP 2 で不合格になった原因（run の比較とトレースから分かったこと）：出典の指示を消した
+- 気づき・疑問：
 
-## Homework
+## 宿題
 
-<!-- Complete one level. -->
+<!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- Level (Basic / Implementation / Advanced):
-- What you did:
-- Results:
-- Notes or questions:
+- 取り組んだレベル：発展
+- やったこと：GitHub Actions のワークフロー（`.github/workflows/gate.yml`）を置き、Gemini の API キーを Actions の secret に登録して、PR を出すたびに品質ゲートが自動で走るようにした。そのうえで、演習の STEP 2 と同じく `INSTRUCTIONS` から出典の指示を 1 行消した変更を、PR として出した。
+- 結果：PR を出すとゲートが自動で走り、回答に出典が付いていないことを検知して、チェックが ✗（不合格）になった。
+- 気づき・疑問：

@@ -1,36 +1,34 @@
-# Lecture 05 Exercises and Homework: Answer Questions by Searching Lecture Materials
+# 第5回 演習・宿題：講義資料を検索して回答する
 
-The bundled search database covers 214 pages from the main materials for Lectures 01–03. It reuses the Japanese source vectors and returns translated text. Full context covers 8 documents and 398 pages, including the Lecture 01 and 02 exercises.
+## この回のゴール
 
-## Goals for This Session
+- 全文投入と検索を使った回答を動かし、答え・根拠・時間・トークン数を比べられる
+- 1ページを1チャンクとして持つデータと、ベクトル検索・Tree・Graphの取得方法の違いを説明できる
+- 自分の用途に合わせて取得方法を改良し、同じ質問で変更前後を確かめられる
 
-- Run full-context and retrieval-based answering, and compare answers, evidence, time, and token counts
-- Explain the data representation with one page per chunk and the differences between vector search, Tree, and Graph retrieval
-- Improve retrieval for your own use case and compare before and after using the same question
+第3回の「モデル＋ループ＋ツール」という形を使い、講義資料を取得する方法を変えます。第4回の評価を踏まえ、回答の正しさと引用したページの根拠を、自分で確認します。
 
-Use Lecture 03's "model + loop + tools" structure while changing how lecture materials are retrieved. Building on Lecture 04's evaluation work, check answer correctness and the evidence in cited pages yourself.
+## 使う資料とコード
 
-## Materials and Code
-
-| File | Contents |
+| ファイル | 内容 |
 |---|---|
-| [data/rag_data/lectures.json](../../data/rag_data/lectures.json) | Titles and text organized by lecture, section, and page. One page is used as one chunk |
-| [data/rag_data/tree.json](../../data/rag_data/tree.json) | Document, section, and page hierarchy |
-| [data/rag_data/graph.json](../../data/rag_data/graph.json) | Nodes such as pages and terms, and the relationships connecting them |
-| [data/rag_data/index.sqlite3](../../data/rag_data/index.sqlite3) | Search database containing 214 pages from the main materials for Lectures 01–03 |
-| [scripts/build_rag_index.py](../../scripts/build_rag_index.py) | Embeds materials and creates a SQLite search database |
-| [app/retrieval.py](../../app/retrieval.py) | Vector search, Tree traversal, Graph traversal, and full-context processing |
-| [app/tools.py](../../app/tools.py) | Descriptions, inputs, and outputs of the tools available to the model |
-| [app/agent.py](../../app/agent.py) | Instructions, tool registration, and mode selection |
-| [app/config.py](../../app/config.py) | Settings such as target materials, result counts, and Graph traversal limits |
+| [data/rag_data/lectures.json](../../data/rag_data/lectures.json) | 講義・章・ページごとのタイトルと本文。1ページを1チャンクとして使う |
+| [data/rag_data/tree.json](../../data/rag_data/tree.json) | 資料・章・ページの階層 |
+| [data/rag_data/graph.json](../../data/rag_data/graph.json) | ページ・用語などのノードと、それらを結ぶ関係 |
+| [data/rag_data/index.sqlite3](../../data/rag_data/index.sqlite3) | 第1〜3回の本講義214ページを収めた検索DB |
+| [scripts/build_rag_index.py](../../scripts/build_rag_index.py) | 資料を埋め込み、検索用SQLite DBを作成する |
+| [app/retrieval.py](../../app/retrieval.py) | ベクトル検索・Tree探索・Graph探索・全文投入の処理 |
+| [app/tools.py](../../app/tools.py) | モデルが使うツールの説明と入出力 |
+| [app/agent.py](../../app/agent.py) | 指示文、ツールの登録、実行モードの切り替え |
+| [app/config.py](../../app/config.py) | 対象資料、検索件数、Graphの探索範囲などの設定 |
 
-**Current scope**: Vector search, Tree, and Graph use 214 pages from the main materials for Lectures 01–03. Full context reads the 8 documents and 398 pages currently supplied in the materials JSON. This exercise explores different retrieval paths. To compare the methods under the same conditions, first align their target materials.
+**現在の対象範囲**：ベクトル検索・Tree・Graphは第1〜3回の本講義214ページを使います。全文投入は教材JSONにある全9資料・438ページを使います。この演習では取得経路の違いを観察します。方式の優劣を同じ条件で比較するときは、先に対象資料をそろえてください。
 
-## Preparation
+## 事前準備
 
-### 1. Get the Lecture 05 Update and Create the lec05 Branch
+### 1. 第5回の更新を取り込み、lec05ブランチを作る
 
-In your fork, select **Sync fork → Update branch** to update `main`. Then open the Codespaces terminal and run the commands below to create your exercise branch.
+講座リポジトリの第5回の更新が公開された後、自分のforkで **Sync fork → Update branch** を押し、Codespacesのターミナルで実行します。
 
 ```bash
 git switch main
@@ -39,162 +37,162 @@ git switch -c lec05
 uv sync --frozen
 ```
 
-- If `lec05` already exists, switch to it with `git switch lec05`
-- If changes from the previous session prevent switching branches, commit them on that branch and retry
-- If conflicts occur during the update, consult the instructor without discarding your changes
+- すでに`lec05`がある場合は、`git switch lec05`で切り替えます
+- 前の回の変更が残っていて切り替えられない場合は、そのブランチでcommitしてから再実行します
+- 更新時に衝突が出た場合は、自分の変更を捨てずに講師へ確認してください
 
-Use the same `GEMINI_API_KEY` environment variable as in Lecture 01. If you added the Codespaces secret after startup, restart Codespaces. See the [README](../../README.md) for setup instructions.
+APIキーは第1回と同じ環境変数`GEMINI_API_KEY`を使います。Codespacesのsecretを後から登録した場合は、Codespacesを再起動してください。設定方法は[README](../../README.md)を参照してください。
 
-### 2. Check the Bundled Search Database
+### 2. 同梱の検索DBを確認する
 
-Vector search and Graph use the bundled `data/rag_data/index.sqlite3` as provided. Once you have the Lecture 05 update, proceed to the exercises. Query embedding and answer generation use `GEMINI_API_KEY`. Tree and full context do not need the search database.
+ベクトル検索とGraphは、同梱の`data/rag_data/index.sqlite3`をそのまま使います。第5回の更新を取り込んだら、演習に進んでください。質問の埋め込みと回答生成には`GEMINI_API_KEY`を使います。Treeと全文投入には検索DBは不要です。
 
-## Exercises
+## 演習
 
-### STEP 1: Pass All Materials at Once and Generate an Answer
+### STEP 1：資料を一度に渡して回答させる
 
-First, store the comparison question in a variable in the same terminal. Use this question unchanged for each method below.
+まず、同じターミナルで比較用の質問を変数に入れます。以下の各方式では、この質問をそのまま使います。
 
 ```bash
-AIE_QUESTION='In Lecture 02, what does LoRA freeze and what does it train? What does QLoRA add?'
+AIE_QUESTION='第2回の説明では、LoRAは何を固定し何を学習しますか？ QLoRAは何を加えますか？'
 uv run python -m app.agent --full-context --trace "$AIE_QUESTION"
 ```
 
-Record the answer, cited pages, and the final `[time]`, `[usage]`, and `[cost]` values in [answer.md](answer.md).
+回答と引用ページ、末尾の`[time]`・`[usage]`・`[cost]`を[answer.md](answer.md)に記録します。
 
-Full context can also answer correctly. Examine the actual result without assuming failure. Record input-limit errors separately from cases where the input is accepted but the necessary evidence is not used.
+全文投入でも正しく答えられることがあります。失敗することを前提にせず、実際の結果を見てください。入力上限を超えるエラーと、入力できたが必要な根拠を使えない現象は分けて記録します。
 
-### STEP 2: Inspect the Search Results Alone
+### STEP 2：検索結果だけを確認する
 
 ```bash
-uv run python -m app.retrieval "LoRA QLoRA difference"
+uv run python -m app.retrieval "LoRA QLoRA 違い"
 ```
 
-This retrieves up to 5 pages similar to the question without using an agent. It displays the lecture name, section, page title, PDF page number, and text.
+エージェントを使わず、質問に近いページを最大5件取得します。講義名・章・ページタイトル・PDFページ番号・本文が表示されます。
 
-- Do the results include pages supporting an answer, such as `lec02-main-p052`?
-- Can you distinguish pages that merely contain similar terms from pages that provide evidence for the answer?
+- 第2回・PDF p.52など、質問への答えを支えるページが含まれていますか
+- 単に似た用語が出ているページと、答えの根拠になるページを区別できますか
 
-Open the materials JSON in the editor and search for a page ID, such as `lec02-main-p052`, to inspect that page's text.
+教材JSONをエディタで開き、たとえば`lec02-main-p052`を探すと、該当ページの本文を確認できます。
 
-### STEP 3: Generate an Answer Using Search Results
+### STEP 3：検索結果を使って回答させる
 
 ```bash
 uv run python -m app.agent --trace "$AIE_QUESTION"
 ```
 
-By default, the agent answers using its `search_materials(query)` tool. The model chooses the search terms and answers from the returned text.
+通常の起動では、`search_materials(query)`を持つエージェントが回答します。モデルが検索語を決め、返された本文を使って答えます。
 
-- Check the search terms and number of tool calls in `[tool call]`
-- Check whether each citation supports the explanation. A citation identifies the translated page when verified, or the Japanese source page for the supplied translation.
-- Distinguish failure to retrieve the evidence from failure to use retrieved evidence correctly
+- `[tool call]`で、検索語とツールの呼び出し回数を確認します
+- 回答に付いた「第N回・PDF p.N」が、説明の根拠になっているか確認します
+- 根拠が取れていなかったのか、取れた根拠を正しく使えなかったのかを分けて考えます
 
-For some questions, p.52 alone provides all the evidence needed. Increasing the number of cited pages is not a goal in itself.
+必要な根拠がp.52だけでそろう質問もあります。参照ページ数を増やすこと自体を目標にしないでください。
 
-### STEP 4: Answer the Same Question with Tree and Graph
+### STEP 4：TreeとGraphで同じ質問に答えさせる
 
-Tree selects pages by following the table of contents.
+Treeは目次をたどってページを選びます。
 
 ```bash
 uv run python -m app.agent --tree --trace "$AIE_QUESTION"
 ```
 
-It uses only `browse_tree(node_id)`. The first call retrieves a lecture list; subsequent calls use the returned IDs to navigate to lectures, sections, and pages. Page entries in `children` contain only the first sentence; specifying a page ID returns its full text in `node.content`. For a page without sentence-ending punctuation, the preview is its first line. Use the trace to inspect the table-of-contents choices and the pages whose full text was retrieved.
+`browse_tree(node_id)`だけを使います。最初は講義一覧を取得し、返されたIDで講義・章・ページへ進みます。`children`のページには本文の先頭文だけが入り、ページIDを指定すると`node.content`に全文が入ります。句点のないページの候補文は先頭行です。traceで、選んだ目次と全文を取得したページを確認します。
 
-Graph finds starting points through vector search and expands to nearby candidates.
+Graphはベクトル検索で入口を見つけ、その周囲へ候補を広げます。
 
 ```bash
 uv run python -m app.agent --graph --trace "$AIE_QUESTION"
 ```
 
-It uses `search_graph(query)`. Starting from the top 3 search results, it follows relationships through adjacent pages and shared terms for up to 2 hops, returning text from up to 10 pages including the starting points. Moving from a page to an adjacent page is 1 hop; moving from a page through a term to another page is 2 hops. Shared terms do not guarantee that a page contains the answer.
+`search_graph(query)`を使います。検索上位3ページを入口に、前後ページ・共通用語の関係を最大2 hopたどり、入口を含め最大10ページの本文を返します。ページから隣のページなら1 hop、ページから用語を経由して別のページへ進むと2 hopです。共通用語があっても、答えがあるとは限らない点に注意してください。
 
-Record how Tree and Graph affect the answer, cited evidence, time, and input token count.
+TreeとGraphで、回答・引用根拠・時間・入力トークン数がどう変わるかを記録します。
 
-### STEP 5: Compare and Record Results
+### STEP 5：結果を比べて記録する
 
-Summarize each method's results in the table in `answer.md`.
+`answer.md`の表に各方式の結果をまとめます。
 
-| Output | Meaning |
+| 表示 | 意味 |
 |---|---|
-| `[time]` | Seconds until the answer is complete, including retrieval and embedding |
-| `[usage]` | Total input and output tokens and model responses for one question |
-| `[cost]` | Estimated generation API cost. Excludes query embedding and index construction |
+| `[time]` | 検索・埋め込みを含む、回答完了までの秒数 |
+| `[usage]` | 1つの質問で使った入力・出力トークン数と、モデル応答回数の合計 |
+| `[cost]` | 生成APIの推定費用。クエリの埋め込みと索引構築分は含まない |
 
-If the cost is "Unavailable", record that as shown; do not treat it as zero.
+費用が「算定不可」の場合はそのまま記録し、0として扱わないでください。
 
-If you have time, repeat the comparison with a different question. Keep separate results for each question when reporting several.
+余裕があれば、質問を変えて同じ比較を試します。複数の質問をまとめる場合は、質問ごとに結果を残してください。
 
-| Type | Example question | Evidence to check |
+| 種類 | 質問の例 | 確認する根拠 |
 |---|---|---|
-| Multiple pages | In the Lecture 03 examples, how does compaction differ from memory across sessions? Do all daily notes go into long-term memory? | `lec03-main-p013`, `lec03-main-p039`, `lec03-main-p040` |
-| Absent from the materials | What are the measured average response time and accuracy of the RAG system we just built? | The lecture materials contain no measurement logs for this system |
+| 複数ページ | 第3回の例では、コンパクションとセッションをまたぐメモリはどう違いますか。日々のメモはすべて長期メモリに入りますか | 第3回・PDF p.13、39、40 |
+| 資料にない | 今回作ったRAGの実測平均応答時間と正答率を教えてください | 講義資料には今回のシステムの実測ログがない |
 
-### STEP 6: Submit and Stop Codespaces
+### STEP 6：提出して、Codespacesを停止する
 
-Write the exercise results in `lectures/05/answer.md` and open a PR from your working branch to `main` in your own fork. **Check that the base repository is your own fork.**
+演習の結果を`lectures/05/answer.md`に書き、作業ブランチから自分のforkの`main`へPRを出します。**base repositoryが自分のforkになっていることを確認してください。**
 
 ```bash
 git add lectures/05/answer.md
-# If you changed code, git add those files too
-git commit -m "Lecture 05 exercises and homework"
+# コードを変更した場合は、そのファイルも git add する
+git commit -m "第5回 演習・宿題"
 git push -u origin lec05
 ```
 
-Keep API keys and experimental search databases out of commits. Finally, select "Codespaces" at the bottom left → **Stop Current Codespace**.
+APIキーや実験用の検索DBはcommitの対象から外してください。最後に、左下の「Codespaces」から **Stop Current Codespace** を選んで停止します。
 
-## Homework (Complete Any One Level)
+## 宿題（どれか1つで完了）
 
-Choose Basic, Implementation, or Advanced. **Completing any one level is sufficient.** In the "Homework" section of the same `answer.md`, record your level, what you did, results, and observations or questions.
+基礎・実装・発展から1つ選びます。**どれか1つに取り組めば完了です。** 演習と同じ`answer.md`の「宿題」欄に、レベル・やったこと・結果・気づきや疑問を書いてください。
 
-| Level | Task |
+| レベル | 内容 |
 |---|---|
-| Basic | Change one instruction, tool description, or search result count. Run the same question with `--trace` and compare before and after |
-| Implementation | Improve one part of retrieval, such as including the text of adjacent pages with search results, and compare it with normal retrieval |
-| Advanced | Improve Tree, Graph, or a combination of methods. Choose a question to solve and compare with basic RAG using the same question |
+| 基礎 | 指示文・ツールの説明・検索件数のどれか1つを変更し、同じ質問を`--trace`付きで実行して変更前後を比べる |
+| 実装 | 検索結果に前後ページの本文も付けるなど、取得処理を1つ改良し、通常の検索と比べる |
+| 発展 | Tree・Graphやそれらの組合せを自分で改良する。解きたい質問を決め、基本RAGと同じ質問で比べる |
 
-### How to Approach the Basic Level
+### 基礎の進め方
 
-Change only one of the following at a time:
+次のどれかを一度に1か所だけ変更します。
 
-- `INSTRUCTIONS` in `app/agent.py`, or `TREE_INSTRUCTIONS` / `GRAPH_INSTRUCTIONS` when using Tree / Graph
-- A tool's docstring in `app/tools.py`
-- `RAG_TOP_K` in `app/config.py` (the number of results returned by normal vector search)
+- `app/agent.py`の`INSTRUCTIONS`。Tree・Graphを使う場合は、それぞれ`TREE_INSTRUCTIONS`・`GRAPH_INSTRUCTIONS`
+- `app/tools.py`のツールのdocstring
+- `app/config.py`の`RAG_TOP_K`（通常のベクトル検索で返す件数）
 
-Use the same question, model, and materials to check changes in tool selection, arguments, and call counts, as well as the answer and cited evidence. Record time, token counts, and estimated generation API cost too. These changes alone do not require rebuilding the index.
+同じ質問・モデル・資料を使い、ツールの呼ばれ方・引数・回数、回答と引用根拠の変化を確認します。時間・トークン数・生成API推定費用も記録してください。これらの変更だけなら索引の再作成は不要です。
 
-### How to Approach the Implementation Level
+### 実装の進め方
 
-For example, modify `app/retrieval.py` to return the text of the page immediately before and after each retrieved page.
+たとえば`app/retrieval.py`で、検索したページの前後1ページの本文も返すように改良します。
 
-1. Use the page metadata from `load_pages()` to find adjacent pages within the same `document_id` as the search result
-2. Avoid returning duplicate pages, and include both text and citation metadata
-3. Run the same question as before the change. Identify examples where necessary evidence was added and examples where unnecessary information increased
-4. Record your implementation, comparison results, and remaining failures
+1. `load_pages()`のページ情報を使い、検索結果と同じ`document_id`の中から前後のページを探します
+2. 同じページを重複して返さないようにし、本文と引用情報を一緒に返します
+3. 変更前と同じ質問で実行し、必要な根拠を追加できた例と、不要な情報が増えた例を確認します
+4. 実装した内容、比較結果、残る失敗を記録します
 
-You may instead improve retrieval in another way suited to your use case. Changing only the retrieval range, without changing the text or embedding settings, does not require rebuilding the index.
+自分の用途に合わせた別の取得処理の改良でもかまいません。本文や埋め込みの設定を変えず、取得する範囲だけを変える場合は、索引の再作成は不要です。
 
-If you change the materials' text or embedding settings, follow the [README instructions](../../README.md#lecture-05-retrieval): use `AIE_RAG_DB` to select an experimental database before building the index.
+教材本文や埋め込み設定を変える場合は、[READMEの手順](../../README.md#第5回講義資料を検索する)に沿って、`AIE_RAG_DB`で実験用のDBを指定してから索引を作ります。
 
-### How to Approach the Advanced Level
+### 発展の進め方
 
-1. Choose a question you want the system to answer. First identify pages supporting the answer, such as an explanation spanning sections or a comparison of related terms
-2. Design the retrieval method. Options include how Tree returns the table of contents and preview text; Graph relationship types, hop counts, and candidate selection; or combining retrieval methods
-3. Explain your data structure, storage, and retrieval method, along with your reasons for choosing them
-4. Compare with basic RAG using the same question, model, and target materials. Record answers, cited evidence, time, token counts, and estimated generation API cost
-5. Give examples of improvements and failures, and discuss whether you would adopt the method for your use case
+1. 解けるようにしたい質問を決めます。章をまたぐ説明や関連用語の比較など、答えを支えるページを先に確認します
+2. 取得方法を設計します。例として、Treeの目次・候補文の返し方、Graphの関係の種類・hop数・候補の選び方、複数の取得方法の組合せがあります
+3. データの形・持ち方・検索方法を、選んだ理由と一緒に説明します
+4. 基本RAGと同じ質問・モデル・対象資料で比べます。回答と引用根拠、時間・トークン数・生成API推定費用を記録します
+5. 改善した例と失敗した例を挙げ、自分の用途に採用するかを考察します
 
-You may use AI tools. Describe what you ran and verified yourself. Follow the course announcements for the deadline.
+AIツールは使ってかまいません。自分で実行して確かめたことを書いてください。締切は講座の案内に従ってください。
 
-## Troubleshooting
+## うまくいかないとき
 
-| Symptom | What to check |
+| 症状 | 確認すること |
 |---|---|
-| `GEMINI_API_KEY` is missing | Did you register the Codespaces secret? If added after startup, did you restart Codespaces? |
-| "Search database not found" | Get the Lecture 05 update and check that `data/rag_data/index.sqlite3` exists. If `AIE_RAG_DB` is set, check that destination |
-| API rate limit reached | Wait as directed by the message, then retry |
-| The question is empty | If you opened another terminal, set `AIE_QUESTION` again |
-| Search results do not answer the question | Try search alone with `app.retrieval` and check the search terms, target materials, and result count |
-| Full context exceeds the input limit | Record the error and execution settings, then try another method. Mark any unrun entries accordingly |
+| `GEMINI_API_KEY`が見つからない | Codespacesのsecretを登録したか。後から登録した場合はCodespacesを再起動したか |
+| 「検索DBがありません」 | 第5回の更新を取り込み、`data/rag_data/index.sqlite3`があるか確認する。`AIE_RAG_DB`を設定した場合は指定先を確認する |
+| APIのレート制限に達した | 表示メッセージに従って待ってから再実行する |
+| 質問が空だと言われる | 別のターミナルを開いた場合は`AIE_QUESTION`をもう一度設定する |
+| 検索結果が質問に答えていない | `app.retrieval`で検索だけを試し、検索語・対象資料・返す件数を確認する |
+| 全文投入で入力上限のエラーになる | エラーと実行条件を記録し、他の方式を試す。未実行の欄はその旨を書く |
 
-Results can vary for the same question. Avoid judging an entire method from one success or failure; check which evidence was retrieved and used.
+同じ質問でも結果は変わることがあります。1回の成功・失敗だけで方式全体の優劣を決めず、どの根拠を取得して使ったかを確認しましょう。

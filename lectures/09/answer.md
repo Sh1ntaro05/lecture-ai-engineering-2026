@@ -1,40 +1,40 @@
-# Lecture 09 answers
+# 第9回 解答
 
-<!-- Record your homework results. You may include questions and changes from the exercise. -->
+<!-- 宿題の結果を書きます。演習で試した質問や変更も、そのまま含めてかまいません。 -->
 
-## Environment
+## 使った環境
 
-- Environment used — open-quri (local computer / Codespaces) / Quri (quri.omnicamp.us)
-- Model used in open-quri (`model=` in the `[versions]` trace line)
+- 使った環境：open-quri（手元のパソコン / Codespaces） / Quri（quri.omnicamp.us）
+- 使ったモデル（open-quri のとき。トレースの `[versions]` の `model=`）：
 
-## Questions and ratings
+## 質問と判定
 
-<!-- Add as many rows as you need. -->
+<!-- 必要なだけ行を足します。 -->
 
-| # | Question | Rating (○ / △ / ×) | Brief note |
+| # | 質問 | 判定（○・△・×） | 一言メモ |
 |---|---|---|---|
 | 1 | | | |
 | 2 | | | |
 | 3 | | | |
 
-- Likely source of the issue, in a few words
-- Failure categories and counts
+- 原因がありそうなところ（一言）：
+- 失敗の分類と件数：
 
-## Change and comparison
+## 変更と前後の比較
 
-<!-- Required for Implementation and Advanced. Optional for Basic if you completed STEP 3. -->
+<!-- 実装・発展で書きます。基礎でも、演習の STEP 3 を行ったときは書いてかまいません。 -->
 
-- One change you made
-- Questions compared
-- Before — main points of the answer and `prompt=` from the trace
-- After — main points of the answer and `prompt=` from the trace
-- Differences, including any lack of change
+- 変えた 1 か所：
+- 比べた質問：
+- 変更前の回答（要点）とトレースの `prompt=`：
+- 変更後の回答（要点）とトレースの `prompt=`：
+- 違い（変わらなかった場合も、そのまま書く）：
 
-## Homework
+## 宿題
 
-<!-- Complete any one level. -->
+<!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- Level — Basic / Implementation / Advanced
-- Hypothesis (Implementation and Advanced)
-- Results (Advanced — include times or token counts before and after)
-- Observations and questions
+- 取り組んだレベル：基礎 / 実装 / 発展
+- 仮説（実装・発展）：
+- 結果（発展は、秒数かトークン数の前後も）：
+- 気づき・疑問：

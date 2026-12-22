@@ -1,17 +1,17 @@
-# Lecture 04 Answers
+# 第4回 解答
 
-## Exercises
+## 演習
 
-- Agreement by criterion (before revision): Grounding / , Scope / , Hint / , Clarity / , Lecture marker /
-- Number of items needing review (before revision):
-- Criterion revised and the policy added:
-- Agreement by criterion and number of review items (after revision):
-- Items where your labels differed from the instructor's, and your reasons:
-- Observations and questions:
+- 基準別の一致率（直す前）：根拠　/　、範囲　/　、ヒント　/　、分かりやすさ　/　、回の表示　/　
+- 要確認の件数（直す前）：
+- 直した基準と、書き足した方針：
+- 基準別の一致率と要確認の件数（直した後）：
+- 講師のラベルと自分のラベルで判定が違った項目と、そう判定した理由：
+- 気づき・疑問：
 
-## Homework
+## 宿題
 
-- Level attempted: Basic / Implementation / Advanced
-- What you did:
-- Results:
-- Observations and questions:
+- 取り組んだレベル：基礎 / 実装 / 発展
+- やったこと：
+- 結果：
+- 気づき・疑問：

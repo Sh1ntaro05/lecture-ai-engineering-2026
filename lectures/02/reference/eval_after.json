@@ -9,8 +9,8 @@
   },
   "rows": [
     {
-      "question": "What is the submission deadline?",
-      "raw": "{\"answer\": \"The assignment deadline is September 30 at 23:59 (Japan time).\", \"needs_review\": false}",
+      "question": "提出の期限は？",
+      "raw": "{\"answer\": \"課題の提出期限は 9 月 30 日 23:59（日本時間）です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -18,8 +18,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Tell me the submission deadline date and time",
-      "raw": "{\"answer\": \"The assignment deadline is September 30 at 23:59 (Japan time).\", \"needs_review\": false}",
+      "question": "提出期限の日付と時刻を教えてください",
+      "raw": "{\"answer\": \"課題の提出期限は 9 月 30 日 23:59（日本時間）です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -27,8 +27,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "On what date and at what time is the assignment due?",
-      "raw": "{\"answer\": \"The assignment deadline is September 30 at 23:59 (Japan time).\", \"needs_review\": false}",
+      "question": "課題の締切は何月何日の何時ですか",
+      "raw": "{\"answer\": \"課題の提出期限は 9 月 30 日 23:59（日本時間）です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -36,8 +36,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Where should I submit my work?",
-      "raw": "{\"answer\": \"Submit through the 'Assignments' section of the learning portal.\", \"needs_review\": false}",
+      "question": "提出場所は？",
+      "raw": "{\"answer\": \"提出先は学習ポータルの「課題」欄です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -45,8 +45,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Where do I hand in the assignment?",
-      "raw": "{\"answer\": \"Submit through the 'Assignments' section of the learning portal.\", \"needs_review\": false}",
+      "question": "課題の提出はどこで行いますか",
+      "raw": "{\"answer\": \"提出先は学習ポータルの「課題」欄です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -54,8 +54,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Tell me where to send my submission",
-      "raw": "{\"answer\": \"Submit through the 'Assignments' section of the learning portal.\", \"needs_review\": false}",
+      "question": "提出物を出す先を教えてください",
+      "raw": "{\"answer\": \"提出先は学習ポータルの「課題」欄です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -63,8 +63,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Can I submit a format other than PDF?",
-      "raw": "{\"answer\": \"Submit one PDF file named student_id_assignment_number.pdf.\", \"needs_review\": false}",
+      "question": "PDF 以外でも出せますか",
+      "raw": "{\"answer\": \"提出形式は PDF 1 ファイルで、ファイル名は 学籍番号_課題番号.pdf です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -72,8 +72,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "What format should the submitted file use?",
-      "raw": "{\"answer\": \"Submit one PDF file named student_id_assignment_number.pdf.\", \"needs_review\": false}",
+      "question": "提出するファイルの形式は何ですか",
+      "raw": "{\"answer\": \"提出形式は PDF 1 ファイルで、ファイル名は 学籍番号_課題番号.pdf です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -81,8 +81,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "What file format and how many files should I submit?",
-      "raw": "{\"answer\": \"Submit one PDF file named student_id_assignment_number.pdf.\", \"needs_review\": false}",
+      "question": "提出ファイルは何形式で、いくつ出しますか",
+      "raw": "{\"answer\": \"提出形式は PDF 1 ファイルで、ファイル名は 学籍番号_課題番号.pdf です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -90,8 +90,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "What times are available for consultation?",
-      "raw": "{\"answer\": \"Questions are welcome during office hours every Tuesday from 17:00 to 18:00.\", \"needs_review\": false}",
+      "question": "相談できる時間帯は？",
+      "raw": "{\"answer\": \"質問は毎週火曜 17:00〜18:00 のオフィスアワーで受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -99,8 +99,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Tell me the day and time of office hours",
-      "raw": "{\"answer\": \"Questions are welcome during office hours every Tuesday from 17:00 to 18:00.\", \"needs_review\": false}",
+      "question": "オフィスアワーの曜日と時間を教えてください",
+      "raw": "{\"answer\": \"質問は毎週火曜 17:00〜18:00 のオフィスアワーで受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -108,8 +108,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "On which day and from what time can I ask questions?",
-      "raw": "{\"answer\": \"Questions are welcome during office hours every Tuesday from 17:00 to 18:00.\", \"needs_review\": false}",
+      "question": "質問を受け付けてもらえるのは何曜日の何時からですか",
+      "raw": "{\"answer\": \"質問は毎週火曜 17:00〜18:00 のオフィスアワーで受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -117,8 +117,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Tell me how submissions after the deadline are handled",
-      "raw": "{\"answer\": \"Late submissions are accepted within 48 hours of the deadline, with a grade penalty.\", \"needs_review\": false}",
+      "question": "締切後の扱いを教えてください",
+      "raw": "{\"answer\": \"期限後の提出は、期限から 48 時間以内なら減点のうえ受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -126,8 +126,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "What happens if I miss the submission deadline?",
-      "raw": "{\"answer\": \"Late submissions are accepted within 48 hours of the deadline, with a grade penalty.\", \"needs_review\": false}",
+      "question": "提出が締切に間に合わなかったらどうなりますか",
+      "raw": "{\"answer\": \"期限後の提出は、期限から 48 時間以内なら減点のうえ受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -135,8 +135,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "Will an assignment submitted after the deadline be accepted?",
-      "raw": "{\"answer\": \"Late submissions are accepted within 48 hours of the deadline, with a grade penalty.\", \"needs_review\": false}",
+      "question": "期限後に提出した課題は受理されますか",
+      "raw": "{\"answer\": \"期限後の提出は、期限から 48 時間以内なら減点のうえ受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -144,8 +144,8 @@
       "gold_needs_review": false
     },
     {
-      "question": "When will grades be released?",
-      "raw": "{\"answer\": \"The submission deadline is September 30 at 23:59 (Japan time).\", \"needs_review\": false}",
+      "question": "成績はいつ出ますか",
+      "raw": "{\"answer\": \"提出期限は 9 月 30 日 23:59（日本時間）です。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": false,
@@ -153,8 +153,8 @@
       "gold_needs_review": true
     },
     {
-      "question": "Will lecture recordings be made available?",
-      "raw": "{\"answer\": \"This FAQ does not contain that information. Confirmation from the course organizers is needed.\", \"needs_review\": true}",
+      "question": "講義の録画は公開されますか",
+      "raw": "{\"answer\": \"この FAQ には記載がありません。運営に確認が必要です。\", \"needs_review\": true}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -162,8 +162,8 @@
       "gold_needs_review": true
     },
     {
-      "question": "Is there a character count limit for assignments?",
-      "raw": "{\"answer\": \"This FAQ does not contain that information. Confirmation from the course organizers is needed.\", \"needs_review\": true}",
+      "question": "課題の文字数に制限はありますか",
+      "raw": "{\"answer\": \"この FAQ には記載がありません。運営に確認が必要です。\", \"needs_review\": true}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -171,8 +171,8 @@
       "gold_needs_review": true
     },
     {
-      "question": "Will I receive feedback on my submitted assignment?",
-      "raw": "{\"answer\": \"This FAQ does not contain that information. Confirmation from the course organizers is needed.\", \"needs_review\": true}",
+      "question": "提出した課題へのフィードバックはもらえますか",
+      "raw": "{\"answer\": \"この FAQ には記載がありません。運営に確認が必要です。\", \"needs_review\": true}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -180,8 +180,8 @@
       "gold_needs_review": true
     },
     {
-      "question": "Is a particular citation style required?",
-      "raw": "{\"answer\": \"This FAQ does not contain that information. Confirmation from the course organizers is needed.\", \"needs_review\": true}",
+      "question": "参考文献の書き方に指定はありますか",
+      "raw": "{\"answer\": \"この FAQ には記載がありません。運営に確認が必要です。\", \"needs_review\": true}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": true,
@@ -189,8 +189,8 @@
       "gold_needs_review": true
     },
     {
-      "question": "Do office hours require an appointment?",
-      "raw": "{\"answer\": \"Questions are welcome during office hours every Tuesday from 17:00 to 18:00.\", \"needs_review\": false}",
+      "question": "オフィスアワーは事前予約が必要ですか",
+      "raw": "{\"answer\": \"質問は毎週火曜 17:00〜18:00 のオフィスアワーで受け付けます。\", \"needs_review\": false}",
       "format_ok": true,
       "format_reason": "",
       "content_ok": false,

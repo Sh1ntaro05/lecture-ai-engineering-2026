@@ -1,20 +1,20 @@
-# Lecture 06 answers
+# 第6回 解答
 
-## Exercises
+## 演習
 
-<!-- Paste the original [tool call] lines. Leave unfinished steps blank. -->
+<!-- [tool call] の行は、表示された行をそのまま貼り付けてください。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- Tool name in STEP 1 —
-- STEP 2 [tool call] —
-- STEP 3 [tool call] —
-- STEP 4 [tool call] —
-- Observations and questions —
+- STEP 1 のツールの名前：
+- STEP 2 の [tool call]：
+- STEP 3 の [tool call]：
+- STEP 4 の [tool call]：
+- 気づき・疑問：
 
-## Homework
+## 宿題
 
-<!-- Complete one of the Basic, Implementation, or Advanced levels. -->
+<!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- Level attempted (Basic / Implementation / Advanced) —
-- What you did —
-- Results —
-- Observations and questions —
+- 取り組んだレベル：基礎 / 実装 / 発展
+- やったこと：
+- 結果：
+- 気づき・疑問：

@@ -1,45 +1,49 @@
-# Lecture 06 Exercises and Homework — Use MCP Server Tools from an Agent
+# 第6回 演習・宿題：MCP サーバーをエージェントから使う
 
-## Goals for this session
+## この回のゴール
 
-- Use your own MCP server from an agent with the glossary tool from Lecture 03.
-- Display and read the tool names, descriptions, and arguments sent to the model.
-- Use MCP servers from other providers by adding them to a configuration file.
+MCP サーバーのツールを、エージェントから使います。できるようになることは 3 つです。
 
-Work in GitHub Codespaces on your fork. Use the Gemini API key you registered in Lecture 01.
+- 自分で作った MCP サーバー（第3回の用語集のツール）を、エージェントから使える
+- モデルに渡っているツールの名前・説明文・引数を、自分で表示して読める
+- ほかの人が作った MCP サーバーを、設定ファイルに書き足すだけで使える
 
-## Three ways to use an MCP server
+演習は、自分の fork の GitHub Codespaces で行います。Gemini API のキーは、第1回で登録したものを使います。
 
-Try each of these setups in order.
+## MCP サーバーの使い方：3 つの場合
 
-| | Start your own server | Use a published server | Connect to a remote server |
+MCP サーバーの使い方は、サーバーを自分で作るか、どこで動かすかで、3 つに分けられます。この演習では、3 つを順に試します。
+
+| | ① 自分で作ったサーバーを立てる | ② 公開されているサーバーを使う | ③ 外部で動くサーバーに接続する |
 |---|---|---|---|
-| Connection | The agent starts it with a command in your environment | `uvx` downloads and starts it in your environment | The agent connects to a running server |
-| Exercise | STEP 1 and 2 (glossary server) | STEP 3 (fetch server) | STEP 4 (AWS Knowledge server) |
-| Configuration | `"command": "uv"` | `"command": "uvx"` | `"url": "https://…"` |
+| つなぎ方 | エージェントが、自分の環境にコマンドで起動します | `uvx` が取得して、自分の環境に起動します | すでに動いているサーバーに接続します |
+| 試す STEP | STEP 1・2（用語集サーバー） | STEP 3（fetch サーバー） | STEP 4（AWS Knowledge サーバー） |
+| 設定の書き方 | `"command": "uv"` | `"command": "uvx"` | `"url": "https://…"` |
 
-Use `command` to start a server in your environment and `url` to connect to a remote server.
+設定に `command` があれば自分の環境で起動し、`url` があれば外部で動くサーバーに接続します。
 
-## Files for Lecture 06
+## 第6回で使うファイル
 
-Edit the configuration file during the exercise. Read or run the other files as needed.
+演習で書き換えるファイルは、設定ファイルの 1 つです。ほかは、実行するか、読むだけです。
 
-| File | Purpose | What to do |
+| ファイル | 何をするファイルか | 第6回ですること |
 |---|---|---|
-| [app/tools.py](../../app/tools.py) | Function tools, including `search_glossary` and `get_lecture_summary` from Lecture 03 | Read it |
-| [app/mcp_server.py](../../app/mcp_server.py) | Exposes functions from `app/tools.py` as MCP tools | Read it. Add one line for the Basic homework |
-| [app/mcp_servers.json](../../app/mcp_servers.json) | Configures the MCP servers the agent uses | Add servers in STEP 3 and STEP 4 |
-| [app/mcp_agent.py](../../app/mcp_agent.py) | Connects to configured servers and uses their tools | Run it from the terminal |
-| [app/agent.py](../../app/agent.py) | The agent used through Lecture 05 | Run it in STEP 1 to list its tools |
+| [app/tools.py](../../app/tools.py) | ツールの関数が入っています。使うのは、第3回で作った `search_glossary` と `get_lecture_summary` です | 読むだけです |
+| [app/mcp_server.py](../../app/mcp_server.py) | `app/tools.py` の関数を、MCP のツールとして公開するサーバーです | 読むだけです（宿題の基礎で 1 行書き足します） |
+| [app/mcp_servers.json](../../app/mcp_servers.json) | エージェントがどの MCP サーバーを使うかを書く、設定ファイルです | STEP 3 と STEP 4 で、サーバーを書き足します |
+| [app/mcp_agent.py](../../app/mcp_agent.py) | 設定ファイルのサーバーに接続し、そのツールを使うエージェントです | コマンドで実行します |
+| [app/agent.py](../../app/agent.py) | 第5回までの演習で使ってきたエージェントです | STEP 1 でツールの一覧を表示します。書き換えません |
 
-## Exercises (30 minutes)
+## 演習（30分）
 
-Allow about 23 minutes for setup and STEP 1 through STEP 5.
+準備から STEP 5 までを、約 23 分で行います。
 
-### Preparation — Create the lec06 branch (about 2 minutes)
+### 準備：lec06 ブランチを作る（約2分）
 
-1. On your fork's GitHub page, select **Sync fork → Update branch** if an update is available.
-2. In the Codespaces terminal, run these commands in order.
+第6回の更新を自分の fork に取り込み、作業用の `lec06` ブランチを作ります。
+
+1. 自分の fork のページで **Sync fork → Update branch** を押します（すでに最新の場合は、押すものはありません）
+2. Codespaces のターミナルで、次のコマンドを上から順に実行します
 
 ```bash
 git switch main
@@ -48,76 +52,76 @@ git switch -c lec06
 uv sync --frozen
 ```
 
-3. Run `ls app/mcp_agent.py` and check that the file name appears.
+3. 最後に `ls app/mcp_agent.py` を実行し、ファイル名が表示されることを確認します
 
-- If `git switch main` stops because you have changes on the previous lecture's branch, commit your work and retry.
-- If you see `a branch named 'lec06' already exists`, switch to it with `git switch lec06`.
-- If `git pull --no-rebase` reports `CONFLICT`, run `git merge --abort` to keep your changes, then use the instructions below.
+- `git switch main` で止まるときは、前の回のブランチに変更が残っています。commit してから、もう一度実行します
+- `a branch named 'lec06' already exists` と出るときは、`git switch lec06` で切り替えます
+- `git pull --no-rebase` で `CONFLICT` と出るときは、`git merge --abort` で元に戻し、下の手順で始めます（自分の変更は消えません）
 
-#### If you have unfinished work from an earlier lecture
+#### 前の回までの作業が終わっていない場合
 
-Start from the course repository's current Lecture 06 code. Run the commands below in order.
+第6回の開始時点（`lec06-start` タグ）から始めます。次のコマンドを上から順に実行します。
 
 ```bash
-git fetch https://github.com/matsuolab/lecture-ai-engineering-2026-en.git main
-git switch -c lec06 FETCH_HEAD
+git fetch https://github.com/matsuolab/lecture-ai-engineering-2026.git tag lec06-start
+git switch -c lec06 lec06-start
 uv sync --frozen
 ```
 
-Use these instructions if Sync fork reports a conflict as well. Keep your commits by leaving **Discard commits** alone.
+Sync fork で衝突の表示が出た場合も、こちらで始めます。「Discard commits」は押しません（自分のコミットが消えます）。
 
-### STEP 1 — List the tools from your server (about 4 minutes)
+### STEP 1：自分で作ったサーバーのツールを表示する（約4分）
 
-Check that the agent starts the glossary server and passes its tools to the model.
+ゴール：エージェントが用語集サーバーを起動し、そのツールがモデルに渡ることを確かめる
 
 ```bash
 uv run python -m app.agent --list-tools
 uv run python -m app.mcp_agent --list-tools
 ```
 
-Both commands work without an API key.
+どちらのコマンドも、API キーがなくても動きます。
 
-1. The first command lists tools in the agent used through Lecture 05, including `search_materials`.
-2. The first line of the second command shows how the agent started the glossary server. The server's tools appear below it.
-3. Compare the lists. Names, descriptions, and arguments reach the model in the same form.
+1. 1 つ目は、第5回までのエージェントのツールです。`search_materials` が表示されます
+2. 2 つ目の 1 行目は、エージェントが用語集サーバーをコマンドで起動したことを示します。その下が、サーバーから受け取ったツールです
+3. 2 つを比べます。どちらも、名前・説明文・引数が並んでいます。モデルには同じ形で渡ります
 
-The second command displays this output.
+2 つ目のコマンドの表示：
 
 ```text
-[server] glossary: starting with command (uv run python -m app.mcp_server)
-Tools visible to the model: 1
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+モデルに見えているツール: 1 個
 
 [glossary_search_glossary]
-  Search the course glossary and return definitions and the sessions that cover the terms.
+  講座の用語集から用語を検索し、定義と、どの回で扱うかを返す。
 
-  Use before answering about AI engineering terms or words specific to this course (AIE2026).
-  Put only one term to look up in query (for example, "LoRA").
-  Arguments: {"query": {"title": "Query", "type": "string"}}
+  AIエンジニアリングの用語や、この講座（AIE2026）に固有の言葉について
+  答える前に使うこと。query には調べたい用語を1つだけ入れる（例: "LoRA"）。
+  引数: {"query": {"title": "Query", "type": "string"}}
 ```
 
-MCP tool names combine the server name, an underscore, and the tool name. In `glossary_search_glossary`, `glossary` comes from the configuration and `search_glossary` is the function in `app/tools.py`. The prefix distinguishes tools with the same name on different servers.
+MCP サーバーのツールは、「サーバー名」「`_`」「ツール名」の順につないだ名前になります。`glossary_search_glossary` の場合、`glossary` は設定ファイルに書いたサーバー名で、`search_glossary` は `app/tools.py` の関数の名前です。複数のサーバーに同じ名前のツールがあっても、区別できます。
 
-### STEP 2 — Ask the agent a question and inspect its tool call (about 4 minutes)
+### STEP 2：エージェントに質問して、ツールの呼び出しを見る（約4分）
 
-Check that the MCP server's tool is called when the agent answers a question.
+ゴール：質問に答えるとき、MCP サーバーのツールが呼ばれていることを確かめる
 
 ```bash
-uv run python -m app.mcp_agent --trace "What are the three homework levels in the AIE2026 course?"
+uv run python -m app.mcp_agent --trace "AIE2026の講座の宿題にある「3レベル」とは何ですか？"
 ```
 
-This is the same question as in Lecture 03. Check these lines below `--- trace ---`.
+第3回の演習と同じ質問です。表示の `--- trace ---` より下で、次の 3 つを確かめます。
 
-1. `[tool call]` shows `glossary_search_glossary` and the arguments the model chose.
-2. `[tool return]` shows the glossary content the MCP server returned.
-3. `[usage]` shows at least two model responses. The model calls the tool in one response, then reads the result and answers in the next.
+1. `[tool call]` の行に、`glossary_search_glossary` と、モデルが決めた引数が出ています
+2. `[tool return]` の行に、MCP サーバーが返した用語集の内容が出ています
+3. `[usage]` の行の「モデル応答」は 2 回以上です。1 回目でツールを呼び、2 回目でその結果を読んで答えるためです
 
-In Lecture 03, the agent called the function directly. Here the MCP server calls the function and returns its result to the agent.
+第3回では、エージェントがこの関数を直接呼びました。第6回では、MCP サーバーが関数を呼び、結果をエージェントに返しています。
 
-### STEP 3 — Download and use a published server (about 5 minutes)
+### STEP 3：公開されているサーバーを取得して使う（約5分）
 
-Add fetch, a server that retrieves web pages, to the configuration and confirm that the agent can use it.
+ゴール：Web ページを取得する fetch サーバーを設定に書き足し、エージェントから使えることを確かめる
 
-1. Open `app/mcp_servers.json`. Add a comma after the closing brace of `glossary`, then add the four lines for `"fetch"`.
+1. `app/mcp_servers.json` を開き、次のとおり `"fetch"` から始まる 4 行を書き足します。`glossary` の `}` のあとに `,` を付けます
 
 ```json
 {
@@ -134,24 +138,24 @@ Add fetch, a server that retrieves web pages, to the configuration and confirm t
 }
 ```
 
-2. Run the first command. Look for `[server] fetch: starting with command` and `fetch_fetch` in the list.
-3. Ask the question with the second command. Check the `[tool call]` line for `fetch_fetch` and its URL.
+2. 1 つ目のコマンドで、`[server] fetch: コマンドで起動` と表示され、一覧に `fetch_fetch` が増えていることを確認します
+3. 2 つ目のコマンドで質問し、`[tool call]` の行に `fetch_fetch` と URL が出ることを確認します
 
 ```bash
 uv run python -m app.mcp_agent --list-tools
-uv run python -m app.mcp_agent --trace "Summarize the opening of https://modelcontextprotocol.io/ in three lines of English."
+uv run python -m app.mcp_agent --trace "https://modelcontextprotocol.io/ の冒頭を日本語で3行に要約して"
 ```
 
-- `uvx` downloads and runs a published program. The fetch server runs inside your Codespace. The first command takes about 10 seconds on its first run.
-- `==2026.11.11` pins the version because updates to external servers can change their behavior.
-- `--no-readability-js` tells the server to extract page content with Python alone.
-- The description of `fetch_fetch` reaches the model in English, as written by the server's author.
+- `uvx` は、公開されているプログラムを取得して実行するコマンドです。fetch サーバーは、自分の Codespaces の中で動きます。1 つ目のコマンドは、初回だけ 10 秒ほどかかります
+- `==2026.11.11` は、使う版の指定です。外部のサーバーは更新で動きが変わることがあるので、この講座では版を固定します
+- `--no-readability-js` は、ページ本文の取り出しを Python だけで行う指定です
+- `fetch_fetch` の説明文は英語です。サーバーの作者が書いた説明文が、そのままモデルに渡ります
 
-### STEP 4 — Connect to a remote server (about 5 minutes)
+### STEP 4：外部で動くサーバーに接続する（約5分）
 
-Connect by URL to the MCP server hosted by AWS and confirm that the agent can use it.
+ゴール：AWS が動かしている MCP サーバーに URL で接続し、エージェントから使えることを確かめる
 
-1. Open `app/mcp_servers.json`. Add a comma after the closing brace of `fetch`, then add the `"aws"` line.
+1. `app/mcp_servers.json` を開き、`fetch` の `}` のあとに `,` を付け、`"aws"` の 1 行を書き足します
 
 ```json
 {
@@ -169,158 +173,166 @@ Connect by URL to the MCP server hosted by AWS and confirm that the agent can us
 }
 ```
 
-2. Run the first command. Look for `[server] aws: connecting to URL` and tools with the `aws_` prefix.
-3. Ask the question with the second command. Look for an `aws_` tool on the `[tool call]` line.
+2. 1 つ目のコマンドで、`[server] aws: URL に接続` と表示され、`aws_` で始まるツールが増えていることを確認します
+3. 2 つ目のコマンドで質問し、`[tool call]` の行に `aws_` で始まるツールが出ることを確認します
 
 ```bash
 uv run python -m app.mcp_agent --list-tools
-uv run python -m app.mcp_agent --trace "Search the AWS documentation and explain Amazon S3 versioning in two lines."
+uv run python -m app.mcp_agent --trace "AWSのドキュメントを検索して、Amazon S3 のバージョニングを2行で説明して"
 ```
 
-The first command begins with these three lines.
+1 つ目のコマンドの表示（はじめの 3 行）：
 
 ```text
-[server] glossary: starting with command (uv run python -m app.mcp_server)
-[server] fetch: starting with command (uvx mcp-server-fetch==2026.11.11 --no-readability-js)
-[server] aws: connecting to URL (https://knowledge-mcp.global.api.aws)
+[server] glossary: コマンドで起動（uv run python -m app.mcp_server）
+[server] fetch: コマンドで起動（uvx mcp-server-fetch==2026.11.11 --no-readability-js）
+[server] aws: URL に接続（https://knowledge-mcp.global.api.aws）
 ```
 
-The AWS server is already running. The agent connects directly to its URL, and the question is sent to AWS.
+STEP 3 までとの違いは、`aws` に起動するコマンドがないことです。サーバーは AWS が動かしていて、エージェントは URL に接続します。質問の内容は AWS に送られます。
 
-### What to check before adding external tools
+### 補足：既製の外部ツールを足す前に確認すること
 
-In STEP 3 and STEP 4, you used servers from other providers by adding a few lines to the configuration. Check these two things first.
+STEP 3 と STEP 4 では、設定ファイルに数行足すだけで、ほかの人が作ったサーバーのツールが使えるようになりました。足す前に、次の 2 つを確認して把握します。
 
-1. **Who provides the server?** Identify the provider and where its source code lives. The MCP repository provides fetch. AWS provides AWS Knowledge. Add servers whose origin you can verify.
-2. **What risks does the server document?** Read the README or official page for warnings and defaults. The fetch README describes security risks from possible access to internal IP addresses. A remote server sends tool inputs to its provider.
+1. **信頼できる MCP サーバーか**：誰が提供しているか、ソースコードがどこにあるかを確認します。fetch の提供元は MCP のリポジトリ、AWS Knowledge の提供元は AWS です。出所の分からないサーバーは、設定ファイルに書きません
+2. **どのようなリスクがあるか**：README や公式ページの注意書きと、既定の動作を読みます。fetch の README には、内部の IP アドレスにアクセスでき、セキュリティ上のリスクになり得る、と書かれています。外部で動くサーバーでは、ツールに渡した内容が提供者に送られます
 
-The fetch defaults protect internal resources and respect sites' rules on automated retrieval.
+fetch サーバーは、内部の情報と、自動取得を断っているサイトを守るために、既定では次のように動きます。
 
-| Default behavior | Option |
+| 既定の動作 | オプションを付けたとき |
 |---|---|
-| Skips private addresses such as `localhost` and internal networks | `--allow-private-ips` permits access to them |
-| Skips pages whose site disallows automated retrieval in `robots.txt` | `--ignore-robots-txt` permits access to those pages |
-| Fetches other pages from any host | `--allowed-hosts` restricts which hosts it can access |
+| 非公開のアドレス（`localhost` や社内のネットワーク）からは、取得しません | `--allow-private-ips` を付けると、取得します |
+| サイトが `robots.txt` で自動取得を禁止しているページは、取得しません | `--ignore-robots-txt` を付けると、取得します |
+| それ以外のページは、どのホストからも取得します | `--allowed-hosts` で、取得先のホストを絞れます |
 
-Review the provider and its documented risks before adding a server, including servers from the MCP repository.
+MCP のリポジトリが提供するサーバーにも、利用上のリスクが書かれています。提供元とリスクの記載を確認してから足します。
 
-### STEP 5 — Submit and stop Codespaces (about 3 minutes)
+### STEP 5：提出して、Codespaces を停止する（約3分）
 
-Record your results in `answer.md`, open a PR, and stop the Codespace.
+ゴール：結果を `answer.md` に書いて PR を出し、Codespaces を停止する
 
-1. Open `lectures/06/answer.md`. Paste the tool name from STEP 1 and the original `[tool call]` lines with names and arguments from STEP 2 through STEP 4.
-2. Commit and push.
+1. `lectures/06/answer.md` を開き、STEP 1 のツールの名前と、STEP 2〜4 の `[tool call]` の行（呼ばれたツールの名前と引数）を貼り付けます
+2. commit と push をします
 
 ```bash
 git add -A
-git commit -m "Lecture 06 exercise"
+git commit -m "第6回 演習"
 git push -u origin lec06
 ```
 
-3. In GitHub, open a PR from `lec06` to `main` in your fork. Check that the base repository is your fork.
-4. Select **Codespaces** at the bottom left, then **Stop Current Codespace**.
+3. GitHub で、`lec06` から自分の fork の `main` への PR を作ります。base repository が自分の fork になっていることを確認します
+4. 画面左下の「Codespaces」を押し、「Stop Current Codespace」を選びます
 
-Example entry in `answer.md`.
+`answer.md` に書く例：
 
 ```text
-- Tool name in STEP 1 — glossary_search_glossary
-- STEP 2 [tool call] — glossary_search_glossary({'query': '3 levels'})
-- STEP 3 [tool call] — fetch_fetch({'url': 'https://…'})
-- STEP 4 [tool call] — aws_… (Paste the line as displayed)
+- STEP 1 のツールの名前：glossary_search_glossary
+- STEP 2 の [tool call]：glossary_search_glossary({'query': '3レベル'})
+- STEP 3 の [tool call]：fetch_fetch({'url': 'https://…'})
+- STEP 4 の [tool call]：aws_…（表示された行を、そのまま貼り付けます）
 ```
 
-If you did not finish STEP 4, submit what you completed and push later work to the same branch.
+STEP 4 まで終わらなかった場合は、終わったところまでを書いて提出し、続きは同じブランチに push します。
 
-### Troubleshooting
+### うまくいかないとき
 
-If the issue persists, share the symptom and the displayed message in chat.
+解決しないときは、チャットで、症状と表示されたメッセージを知らせてください。
 
-| Symptom | What to do |
+| 症状 | 対処 |
 |---|---|
-| `No module named app.mcp_agent` | Update `main` as described in Preparation. Then run `git switch lec06` followed by `git merge main` |
-| “Could not read app/mcp_servers.json” | Check for commas between servers and remove any trailing comma after the last server. Start near the line shown in the message |
-| “Could not connect to an MCP server” | Check the command name or URL in `app/mcp_servers.json` |
-| fetch is skipped for a URL question | Add a line to `INSTRUCTIONS` in `app/mcp_agent.py` telling the agent to use fetch to read supplied URLs |
-| The connection fails after adding `aws` | Check the URL. A rate limit may also apply, so wait about a minute and retry |
-| Rate limit reached | Wait about a minute and retry the command |
-| Missing `GEMINI_API_KEY` | Register it as a Codespaces secret as in Lecture 01 and restart Codespaces |
+| `No module named app.mcp_agent` と出る | 第6回の更新が、まだ自分のブランチに入っていません。準備の手順で `main` を更新してから、`git switch lec06`、`git merge main` の順に実行します |
+| 「app/mcp_servers.json を読めませんでした」と出る | 設定ファイルの書き方に誤りがあります。表示された行の近くで、サーバーとサーバーの間に `,` があるか、最後のサーバーのあとに余分な `,` がないかを確認します |
+| 「MCP サーバーに接続できませんでした」と出る | `app/mcp_servers.json` に書いたコマンド名や URL に、誤りがないかを確認します |
+| URL を渡しても fetch が呼ばれない | `app/mcp_agent.py` の `INSTRUCTIONS` に「URL を渡されたら fetch で内容を読む」という 1 行を書き足します |
+| `aws` を足したあと、接続できないと出る | URL に書き間違いがないかを確認します。利用回数の制限のこともあるので、1 分ほど待ってから、もう一度実行します |
+| 「レート制限に達しました」と出る | 1 分ほど待ってから、同じコマンドをもう一度実行します |
+| `GEMINI_API_KEY` が見つからないと出る | 第1回の手順で Codespaces secret を登録し、Codespaces を再起動します |
 
-## Homework (complete one level)
+## 宿題（どれか1つで完了）
 
-| Level | Task |
+基礎・実装・発展の 3 つのレベルから 1 つを選びます。どれか 1 つに取り組めば完了です。
+
+| レベル | 内容 |
 |---|---|
-| Basic | Expose `get_lecture_summary` on the glossary server by editing `app/mcp_server.py`. Keep the agent as provided. Confirm that the tool appears in the list and is called in response to a question |
-| Implementation | Add your own tool to the MCP server. Use `make_quiz` from Lecture 03 or write a new tool. Return a clear message for out-of-range arguments and see how the model receives it |
-| Advanced | Use official documentation to find how a tool you use, such as Claude Code, Codex, or Gemini CLI, configures MCP servers. Use VS Code if you have no preference. Compare its configuration with `app/mcp_servers.json` |
+| 基礎 | 演習で使った用語集の MCP サーバーに、ツールをもう 1 つ公開します（`get_lecture_summary`）。書き換えるのはサーバー側の `app/mcp_server.py` だけです。エージェント側を変えなくても、一覧にツールが増え、質問で呼ばれることを確かめます |
+| 実装 | MCP サーバーに、自分でツールを追加します（第3回で作った `make_quiz`。なければ新しいツール）。引数が範囲外のときに分かりやすいメッセージを返すようにし、そのメッセージがモデルにどう伝わるかを確かめます |
+| 発展 | 自分が使っているソフトウェア（Claude Code、Codex、Gemini CLI など）を 1 つ選び、MCP サーバーの設定方法を公式ドキュメントで調べます。特に使っているものがない場合は、VS Code を調べます。調べた設定方法を、演習で使った `app/mcp_servers.json` と比べます |
 
-### Basic homework
+### 基礎の進め方
 
-| Side | File |
+書き換えるのは、サーバー側のファイル 1 つだけです。エージェント側の設定とコードは変えません。
+
+| | ファイル |
 |---|---|
-| Server | Edit `app/mcp_server.py`, which controls which tools the server exposes |
-| Agent | Keep `app/mcp_servers.json` and `app/mcp_agent.py` as provided |
+| サーバー側：書き換えます | `app/mcp_server.py`（公開するツールを決めるファイルです） |
+| エージェント側：変えません | `app/mcp_servers.json`（接続先の設定）、`app/mcp_agent.py`（エージェント本体） |
 
-1. Open `app/mcp_server.py`. Add the last line in this example underneath the `TODO` comment and save the file.
+1. `app/mcp_server.py` を開き、`TODO` の行の下に、次の最後の 1 行を書き足して保存します
 
    ```python
    server.tool()(tools.search_glossary)
 
-   # TODO(Basic homework): expose get_lecture_summary as well
+   # TODO(宿題・基礎): get_lecture_summary も公開しよう
    server.tool()(tools.get_lecture_summary)
    ```
 
-2. Run `git status` and verify that `app/mcp_server.py` is the only modified file after you committed the exercise work in STEP 5.
-3. Check that `glossary_get_lecture_summary` appears in the tool list.
-4. Ask what Lecture 02 covers and verify that the new tool is called.
-5. Run `uv run pytest -q` and confirm that the tests pass.
+2. `git status` で、変更されたファイルが `app/mcp_server.py` だけであることを確認します（演習の変更を STEP 5 で commit してあることが前提です）
+3. エージェント側を変えずに、一覧に `glossary_get_lecture_summary` が増えたことを確認します
+4. 「第2回では何を学びますか？」と質問し、書き足したツールが呼ばれることを確認します
+5. `uv run pytest -q` を実行し、テストがすべて通ることを確認します
 
 ```bash
 git status
 uv run python -m app.mcp_agent --list-tools
-uv run python -m app.mcp_agent --trace "What will we learn in Lecture 02?"
+uv run python -m app.mcp_agent --trace "第2回では何を学びますか？"
 uv run pytest -q
 ```
 
-Each time the agent starts, it asks the server for its tools. This is how it discovers the tool you added.
+エージェントは、起動するたびに、公開されているツールの一覧をサーバーに問い合わせます。そのため、エージェント側を変えなくても、足したツールが使えます。
 
-### Implementation homework
+### 実装の進め方
 
-1. Expose `make_quiz` from Lecture 03 in `app/mcp_server.py` as in the Basic homework. If you need a new tool, define a function in that file with `@server.tool()` immediately above it.
-2. Use `return` to send a clear message when an argument is out of range, such as a lecture number that does not exist.
-3. Ask a question with an out-of-range argument and inspect `--trace`.
+1. 第3回で作った `make_quiz` を、`app/mcp_server.py` で公開します（基礎と同じ書き方です）。`make_quiz` がない場合は、新しいツールを作ります。`app/mcp_server.py` に関数を書き、その上の行に `@server.tool()` を付けると、MCP のツールになります
+2. 引数が範囲外のとき（例：存在しない回）に、分かりやすいメッセージを `return` で返すようにします
+3. 範囲外になる質問をして、そのメッセージがモデルにどう伝わるかを `--trace` で確認します
 
 ```bash
-uv run python -m app.mcp_agent --trace "Make a quiz for Lecture 99."
+uv run python -m app.mcp_agent --trace "第99回のクイズを作って"
 ```
 
-- A message from `return` appears on the `[tool return]` line and goes to the model.
-- An exception from `raise` appears on the `[tool error]` line. Compare what the model receives in each case.
+- `return` で返したメッセージは、`[tool return]` の行に出て、そのままモデルに渡ります
+- 例外（`raise`）にした場合は、`[tool error]` の行に出ます。モデルに渡る内容が `return` のときとどう違うかを、比べてみてください
 
-### Advanced homework
+### 発展の進め方
 
-1. Choose software you already use, such as Claude Code, Codex, or Gemini CLI. If none applies, choose VS Code. This is a research task you can do using documentation alone.
-2. Look up how the software configures MCP servers in its official documentation.
-3. Compare it with `app/mcp_servers.json` and record the differences.
+自分が使っているソフトウェアで、MCP サーバーをどう設定するのかを調べ、演習の設定ファイルと比べます。調べて比べる課題です。ソフトウェアを新しく契約したり、インストールしたりする必要はありません。
 
-| Research question | What to check |
+1. 自分が使っているソフトウェアを 1 つ選びます（例：Claude Code、Codex、Gemini CLI）。特に使っているものがない場合は、VS Code を調べます
+2. そのソフトウェアの公式ドキュメントで、MCP サーバーの設定方法を調べます
+3. 演習で使った `app/mcp_servers.json` と比べ、違いを書きます
+
+調べることは、次の 4 つです。
+
+| 調べること | 見るところ |
 |---|---|
-| Where does the configuration go? | File name and location, or the command to register a server |
-| How does it start a server with a command? | The equivalent of `"command"` |
-| How does it connect by URL? | The equivalent of `"url"` |
-| Where does the configuration apply? | One project or all projects |
+| 設定を書く場所 | ファイルの名前と置き場所（または、登録するコマンド） |
+| コマンドで起動する書き方 | 演習の `"command"` にあたる部分 |
+| URL で接続する書き方 | 演習の `"url"` にあたる部分 |
+| 有効になる範囲 | そのプロジェクトだけか、すべてのプロジェクトか |
 
-Record the date you checked and the URL of the official documentation. Configuration instructions may change.
+調べた日付と、参照した公式ドキュメントの URL も書きます。設定方法は変わることがあります。
 
-### Submit the homework
+### 宿題の提出
 
-In the Homework section of `lectures/06/answer.md`, record the level, what you did, the results, and your observations or questions. Push to the same `lec06` branch. You may use AI tools. Record what you verified yourself.
+演習と同じ `lectures/06/answer.md` の「宿題」欄に、取り組んだレベル、やったこと、結果、気づき・疑問を書き、同じ `lec06` ブランチに push します。AI ツールは使ってかまいません。自分で確かめたことを書いてください。
 
-## References
+## 参考
 
-- [Official MCP site](https://modelcontextprotocol.io/)
-- [Pydantic AI MCP client](https://pydantic.dev/docs/ai/mcp/client/)
-- [MCP Python SDK for server authors](https://github.com/modelcontextprotocol/python-sdk)
-- [Public MCP servers](https://github.com/modelcontextprotocol/servers)
-- [fetch server README](https://github.com/modelcontextprotocol/servers/tree/main/src/fetch)
-- [AWS Knowledge MCP Server](https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server)
-- [Using MCP servers in VS Code](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+- MCP の公式サイト: https://modelcontextprotocol.io/
+- Pydantic AI の MCP クライアント: https://pydantic.dev/docs/ai/mcp/client/
+- MCP の Python SDK（サーバーの書き方）: https://github.com/modelcontextprotocol/python-sdk
+- 公開されている MCP サーバー: https://github.com/modelcontextprotocol/servers
+- fetch サーバーの README: https://github.com/modelcontextprotocol/servers/tree/main/src/fetch
+- AWS Knowledge MCP Server: https://awslabs.github.io/mcp/servers/aws-knowledge-mcp-server
+- VS Code で MCP サーバーを使う（発展で VS Code を調べる場合）: https://code.visualstudio.com/docs/agent-customization/mcp-servers

@@ -1,35 +1,35 @@
-# Lecture 05 Answers
+# 第5回 解答
 
-## Exercises
+## 演習
 
-- Answering model (`[model]` shown during execution):
-- Comparison question:
-- Target materials (also record the difference in scope between full context and the other methods):
+- 回答モデル（実行時の`[model]`）：
+- 比較した質問：
+- 対象資料（全文投入と他の方式で範囲が違う点も記録）：
 
-### Results by Method
+### 各方式の結果
 
-| Method | Key points and correctness of the answer | Cited pages and evidence | Time (seconds) | Input/output tokens | Model responses | Estimated generation API cost (USD) |
+| 方式 | 回答の要点・正しさ | 引用ページと根拠 | 時間（秒） | 入力／出力トークン数 | モデル応答回数 | 生成API推定費用（USD） |
 |---|---|---|---|---|---|---|
-| Full context | | | | | | |
-| Vector search | | | | | | |
+| 全文投入 | | | | | | |
+| ベクトル検索 | | | | | | |
 | Tree | | | | | | |
 | Graph | | | | | | |
 
-<!-- State when a method was not run or a cost was unavailable. Use a separate table for each additional question. -->
+<!-- 未実行・算定不可の場合は、その旨を書いてください。質問を追加した場合は、質問ごとに表を分けてください。 -->
 
-- Pages found by running search alone, and what their text confirmed:
-- Tool calls shown by `--trace` (names, arguments, counts, table-of-contents paths followed by Tree, etc.):
-- Examples where retrieved information was insufficient, or was retrieved but not used in the answer:
-- Method you would adopt for this use case, your reasons, and limitations of the comparison conditions:
-- Observations and questions:
+- 検索だけを実行して見つかったページと、その本文で確認できたこと：
+- `--trace`で見えたツール呼び出し（ツール名・引数・回数、Treeでたどった目次など）：
+- 取得した情報が足りなかった例、取得できたのに回答へ使えなかった例：
+- 今回の用途に採用したい方式と、その理由・比較条件の限界：
+- 気づき・疑問：
 
-## Homework
+## 宿題
 
-<!-- Completing any one of Basic, Implementation, or Advanced is sufficient. -->
+<!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- Level attempted: Basic / Implementation / Advanced
-- What you did (files, settings, or processing changed, or retrieval method designed):
-- Comparison question and conditions held fixed (model, target materials, etc.):
-- Results (answers and evidence before/after, `--trace` output, time, token counts, estimated generation API cost, etc.):
-- Examples of improvements and remaining failures or limitations:
-- Observations and questions:
+- 取り組んだレベル：基礎 / 実装 / 発展
+- やったこと（変更したファイル・設定・処理、または設計した取得方法）：
+- 比較した質問と、固定した条件（モデル・対象資料など）：
+- 結果（変更前後の回答・根拠、`--trace`の出力、時間・トークン数・生成API推定費用など）：
+- 改善した例と、残る失敗・制約：
+- 気づき・疑問：

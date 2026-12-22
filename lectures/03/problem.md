@@ -1,21 +1,21 @@
-# Lecture 03 Exercises and Homework: Build a Learning Support Agent
+# 第3回 演習・宿題：学習支援エージェントを作る
 
-## Goals for This Session
+## この回のゴール
 
-- Verify in your own code that an agent consists of "model + loop + tools"
-- Read which tools were called with which arguments
-- Add one tool
+- エージェントが「モデル＋ループ＋ツール」でできていることを、自分のコードで確かめる
+- どのツールが、どの引数で呼ばれたかを読める
+- ツールを1つ追加できる
 
-## Exercises (30 Minutes)
+## 演習（30分）
 
-We will spend approximately the first five minutes explaining the Lecture 02 homework. During that time, click Sync fork in step 1 and start Codespaces (startup takes a few minutes).
+最初の約5分で第2回の宿題を解説します。その間に、手順1の Sync fork を押し、Codespaces を起動しておきましょう（起動に数分かかります）。
 
-### 1. Sync Updates from the Course Repository and Create the lec03 Branch
+### 1. 講座 repo の更新を取り込み、lec03 ブランチを作る
 
-Bring the course repository's updates into your own fork before creating a working branch.
+講座 repo の修正を自分の fork に取り込んでから、作業ブランチを作ります。
 
-1. Open your fork on GitHub and select **Sync fork → Update branch** (if it is already up to date, Update branch will not appear, and you do not need to do anything)
-2. Start Codespaces and run the following commands in the terminal
+1. GitHub で自分の fork を開き、**Sync fork → Update branch** を押します（すでに最新なら Update branch は出ないので、何もしなくてかまいません）
+2. Codespaces を起動し、ターミナルで次を実行します
 
 ```bash
 git switch main
@@ -23,118 +23,118 @@ git pull --no-rebase
 git switch -c lec03
 ```
 
-- If `git switch main` stops, you have uncommitted changes on the previous session's branch. Commit them on that branch, then try again
-- If you see `a branch named 'lec03' already exists`, you have already created `lec03`. Switch to it with `git switch lec03`
-- If `git pull --no-rebase` reports `CONFLICT`, run `git merge --abort` to return to the previous state, then use the alternative below (aborting the merge preserves your own changes)
+- `git switch main` で止まる場合は、前の回のブランチに変更が残っています。前の回のブランチで commit してから、もう一度実行してください
+- `a branch named 'lec03' already exists` と出た場合は、`lec03` はもう作ってあります。`git switch lec03` で切り替えてください
+- `git pull --no-rebase` で `CONFLICT` と出た場合は、`git merge --abort` で元に戻してから、下の方法で始めてください（元に戻すので、自分の変更は消えません）
 
-#### If main Is Broken or You Have Not Finished the Previous Sessions
+#### main が壊れた、または前の回までの作業が終わっていない場合
 
-If Sync fork displays a conflict prompt (creating a pull request or "Discard commits"), **do not select it**; start with the method below instead. Selecting "Discard commits" deletes your own commits.
+Sync fork で衝突の表示（Pull request の作成や「Discard commits」）が出た場合も、**押さずに**こちらで始めます。「Discard commits」を押すと、自分のコミットが消えます。
 
-Create a branch from the course repository's starting code (the `lec03-start` tag).
-
-```bash
-git fetch --no-tags https://github.com/matsuolab/lecture-ai-engineering-2026-en.git refs/tags/lec03-start
-git switch -c lec03 FETCH_HEAD
-```
-
-### 2. Ask the Agent the Same Question as in Lecture 01
+講座 repo の開始時点のコード（`lec03-start` タグ）からブランチを作ります。
 
 ```bash
-uv run python -m app.agent "What are the 3 homework levels in the AIE2026 course?"
+git fetch https://github.com/matsuolab/lecture-ai-engineering-2026.git tag lec03-start
+git switch -c lec03 lec03-start
 ```
 
-Compare the answer with `app.ask` in Lecture 01. The agent searches the glossary before answering. The correct information is in the `homework-levels` entry of `data/glossary.json`.
-
-### 3. Read Tool Calls
+### 2. 第1回と同じ質問をエージェントに投げる
 
 ```bash
-uv run python -m app.agent --trace "What is the difference between LoRA and QLoRA?"
+uv run python -m app.agent "AIE2026の講座の宿題にある「3レベル」とは何ですか？"
 ```
 
-On the `[tool call]` lines, check which tools the model called with which arguments. `requests` in `[usage]` shows how many LLM calls were made for one question.
+第1回の `app.ask` の回答と比べてみましょう。エージェントは用語集を検索してから答えます。正しい内容は `data/glossary.json` の `homework-levels` にあります。
 
-The instructions explain why the model should search before answering and look up one term at a time. They are in two places:
+### 3. ツール呼び出しを読む
 
-- `INSTRUCTIONS` in `app/agent.py` (around line 31): instructions for the whole agent, such as "Always check the glossary with search_glossary" and "End your answer by indicating the relevant session (Lecture NN)"
-- Each tool's docstring in `app/tools.py`: passed to the model as the tool description. The docstring of `search_glossary` says to put only one term to look up in `query`
+```bash
+uv run python -m app.agent --trace "LoRAとQLoRAの違いは？"
+```
 
-For the Basic homework, rewrite these instructions and compare how the agent's behavior changes.
+`[tool call]` の行で、モデルがどのツールをどんな引数で呼んだかを確認します。`[usage]` の `requests` は、1つの質問で LLM を何回呼んだかを表します。
 
-### 4. Write and Register the make_quiz Tool
+なぜ答える前に検索するのか、なぜ用語を1つずつ検索するのかは、モデルへの指示に書いてあります。指示は2か所にあります。
 
-Enable the agent to create a question from the glossary when asked for a review question from Lecture 02. The model calls `make_quiz` with `lecture=2`; the tool chooses one term from Lecture 02 and returns a question and answer, which the model uses to pose the question.
+- `app/agent.py` の `INSTRUCTIONS`（31行目付近）：エージェント全体への指示。「必ず search_glossary で用語集を確認する」「回答の最後に、関係する回（第N回）を示す」などが書いてあります
+- `app/tools.py` の各ツールの docstring：ツールの説明文としてモデルに渡ります。`search_glossary` には「query には調べたい用語を1つだけ入れる」と書いてあります
 
-1. Add a function `make_quiz(lecture: int) -> str` to `app/tools.py`
-2. Write a docstring explaining when and why to use the tool (the model reads it to decide whether to use the tool)
-3. From the glossary (`load_glossary()`), collect terms whose `lecture` matches the requested session and choose one (for example, with `random.choice`)
-4. Return a string containing a question such as "What does this term mean?" and its answer (the term's `definition`), for example using `json.dumps`
-5. Register it with `agent.tool_plain(tools.make_quiz)` at `TODO(Lecture 03 exercise)` in `app/agent.py`
+宿題の基礎では、この2か所を書き換えて、ふるまいがどう変わるかを比べます。
 
-Example return value of `make_quiz(2)`:
+### 4. make_quiz ツールを書いて登録する
+
+「第2回の確認問題を出して」と頼まれたときに、エージェントが用語集から問題を作れるようにします。モデルが `make_quiz` を `lecture=2` で呼び、ツールが第2回の用語を1つ選んで問題と答えを返し、モデルがそれを使って出題します。
+
+1. `app/tools.py` に関数 `make_quiz(lecture: int) -> str` を追加する
+2. docstring に「いつ、何のために使うツールか」を書く（モデルはこれを読んで、使うかどうかを決める）
+3. 用語集（`load_glossary()`）から、`lecture` が指定の回の用語を集め、1つ選ぶ（`random.choice` など）
+4. 「○○の意味は？」という問題と、答え（その用語の `definition`）を文字列で返す（`json.dumps` など）
+5. `app/agent.py` の `TODO(第3回 演習)` の場所で `agent.tool_plain(tools.make_quiz)` と登録する
+
+`make_quiz(2)` の返り値の例：
 
 ```text
-{"question": "What does PEFT mean?", "answer": "Rather than all of the model's parameters, …"}
+{"question": "「PEFT」の意味は？", "answer": "モデルの全パラメータではなく、…"}
 ```
 
-### 5. Check That make_quiz Is Called
+### 5. make_quiz が呼ばれるか確かめる
 
 ```bash
-uv run python -m app.agent --list-tools    # List tools visible to the model (no API key needed)
-uv run python -m app.agent --trace "Give me one review question from Lecture 02"
+uv run python -m app.agent --list-tools    # モデルに見えるツールの一覧（API キー不要）
+uv run python -m app.agent --trace "第2回の内容から確認問題を1問出して"
 uv run pytest -q
 ```
 
-You have succeeded if the list includes `make_quiz` and your docstring, and you see a line such as `[tool call] make_quiz({'lecture': 2})`.
+一覧に `make_quiz` と自分の docstring が出て、`[tool call] make_quiz({'lecture': 2})` のような行が出れば成功です。
 
-Without using an API key, `uv run pytest -q` calls all tools, including the `make_quiz` you added, with dummy arguments (such as `lecture=0`) to check that they do not fail with an error. Lecture 0 does not exist, so the test fails if you have not handled the case where no terms are found. In that case, make the tool return a clear message when no terms exist.
+`uv run pytest -q` は、API キーを使わずに、追加した `make_quiz` も含めて全部のツールをダミーの引数（`lecture=0` など）で呼び、エラーで落ちないかを確かめます。第0回は存在しないので、用語が見つからないときの処理を書いていないと失敗します。そのときは、用語が無い場合に分かりやすいメッセージを返すようにしましょう。
 
-- Missing from the list → it has not been registered in `app/agent.py`
-- Listed but not called → describe a specific use case in the docstring. Add an instruction such as "Use make_quiz when asked for a review question" to `INSTRUCTIONS`
+- 一覧に無い → `app/agent.py` で登録していない
+- 一覧にはあるが呼ばれない → docstring に使う場面を具体的に書く。`INSTRUCTIONS` に「確認問題を求められたら make_quiz を使う」と足す
 
-### 6. Submit and Stop Codespaces
+### 6. 提出して、Codespaces を停止する
 
-Fill in `lectures/03/answer.md` and open a PR from `lec03` to `main` in your own fork. **Check that the base repository is your own fork.**
+`lectures/03/answer.md` を書き、`lec03` → 自分の fork の `main` へ PR を出します。**base repository が自分の fork になっていることを確認してください。**
 
 ```bash
 git add -A
-git commit -m "Lecture 03 exercises"
+git commit -m "第3回 演習"
 git push -u origin lec03
 ```
 
-If you did not finish step 4, you may submit the results through step 3. Push further work to the same branch to update the PR.
+手順4が終わらなかった場合は、手順3までの結果で提出してかまいません。続きは同じブランチに push すれば PR に反映されます。
 
-Finally, select "Codespaces" at the bottom left → **Stop Current Codespace**.
+最後に、左下の「Codespaces」→ **Stop Current Codespace** で停止します。
 
-## Homework (Complete Any One Level)
+## 宿題（どれか1つで完了）
 
-Choose one of the three levels: Basic, Implementation, or Advanced. Working on any one level completes the homework.
+基礎・実装・発展の3つのレベルから1つを選んで取り組みます。どれか1つに取り組めば完了です。
 
-| Level | Task |
+| レベル | 内容 |
 |---|---|
-| Basic | Rewrite `INSTRUCTIONS` in `app/agent.py` or tool docstrings in `app/tools.py`, as examined in the exercises. Run the same question with `--trace`, then compare and record how the tool calls and answers change |
-| Implementation | Create a `save_learning_log` tool that saves learning records in `learning_log/`. Since saving is difficult to undo, ask the user for confirmation before saving (Pydantic AI's `requires_approval=True`) |
-| Advanced | Choose one: (a) Keep the same instructions and tools as the exercise agent, rewrite only the agent assembly using Google's ADK, run it with `adk run`, and compare the code and answers. (b) Run the coding agent Pi in Codespaces and compare its public system prompt with your own agent's `INSTRUCTIONS` |
+| 基礎 | 演習で見た `app/agent.py` の `INSTRUCTIONS` や、`app/tools.py` のツールの docstring を書き換えます。同じ質問を `--trace` 付きで実行し、ツールの呼ばれ方や回答がどう変わるかを比べて記録します |
+| 実装 | 学習の記録を `learning_log/` フォルダに保存するツール `save_learning_log` を作ります。保存は取り消しにくい操作なので、保存の前に利用者の確認を挟みます（Pydantic AI の `requires_approval=True`） |
+| 発展 | 次のどちらかに取り組みます。(a) 演習のエージェントと同じ指示とツールを使い、エージェントを組み立てる部分だけを Google の ADK で書き直し、`adk run` で動かして、書き方や回答を比べます。(b) コーディングエージェントの Pi を Codespaces で動かし、公開されている Pi のシステムプロンプトと、自分のエージェントの `INSTRUCTIONS` を比べます |
 
-Submit your work in the "Homework" section of the same `lectures/03/answer.md` used for the exercises.
+提出は、演習と同じ `lectures/03/answer.md` の「宿題」欄に書きます。
 
-### How to Approach the Basic Level
+### 基礎の進め方
 
-Change only one of the two instruction locations from exercise step 3 at a time. Run the same question with `--trace` and compare the results.
+演習の手順3で見た2か所のどちらかを、一度に1か所だけ変え、同じ質問を `--trace` 付きで実行して比べます。
 
-- `INSTRUCTIONS` in `app/agent.py` (around line 31): instructions for the whole agent
-- Each tool's docstring in `app/tools.py`: passed to the model as the tool description
+- `app/agent.py` の `INSTRUCTIONS`（31行目付近）：エージェント全体への指示です
+- `app/tools.py` の各ツールの docstring：ツールの説明文として、モデルに渡ります
 
-For example, try the following changes. Record how the selected tools, number of calls, arguments, and answers change.
+たとえば、次のような変更が考えられます。ツールの呼ばれ方・回数・引数と、回答がどう変わったかを記録しましょう。
 
-- If you remove the instruction to always check the glossary with `search_glossary` from `INSTRUCTIONS`, does the agent answer without searching?
-- If you change the `search_glossary` docstring from "Put only one term to look up in query" to "Put several terms together", how do the number of searches and arguments change?
-- If you replace "End your answer by indicating the relevant session (Lecture NN)" in `INSTRUCTIONS` with another instruction (such as "End with one review question"), how does the answer change?
+- `INSTRUCTIONS` から「必ず search_glossary で用語集を確認する」の行を消すと、検索せずに答えるようになるか
+- `search_glossary` の docstring の「query には調べたい用語を1つだけ入れる」を「まとめて入れる」に変えると、検索の回数や引数がどう変わるか
+- `INSTRUCTIONS` の「回答の最後に、関係する回（第N回）を示す」を別の指示（例：「最後に確認問題を1問出す」）に変えると、回答がどう変わるか
 
-### How to Approach the Implementation Level
+### 実装の進め方
 
-1. Create `save_learning_log` in `app/tools.py` and register it in `app/agent.py` with `requires_approval=True`
-2. When the model calls this tool, execution pauses for approval and returns `DeferredToolRequests` as the result (`result.output`). Add `DeferredToolRequests` to the agent's `output_type` (otherwise an error occurs)
+1. `app/tools.py` に `save_learning_log` を作り、`app/agent.py` で `requires_approval=True` を付けて登録します
+2. このツールをモデルが呼ぶと、実行は承認待ちで一度止まり、結果（`result.output`）として `DeferredToolRequests` が返ります。そのため、エージェントの `output_type` に `DeferredToolRequests` を加えます（加えないとエラーになります）
 
    ```python
    from pydantic_ai import Agent, DeferredToolRequests
@@ -143,22 +143,22 @@ For example, try the following changes. Record how the selected tools, number of
                  output_type=[str, DeferredToolRequests])
    ```
 
-3. In the CLI, ask the user whether saving is allowed for each call in `result.output.approvals`. Pass those decisions (`DeferredToolResults`) and the conversation so far (`message_history=result.all_messages()`) to another call to `run_sync`
+3. CLI では、`result.output.approvals` の呼び出しごとに、保存してよいかを利用者に聞きます。その結果（`DeferredToolResults`）と、それまでの会話（`message_history=result.all_messages()`）を渡して、もう一度 `run_sync` を実行します
 
-For details, refer to Human-in-the-Loop Tool Approval in the official Pydantic AI "Deferred Tools" documentation: https://pydantic.dev/docs/ai/tools-toolsets/deferred-tools/
+詳しくは、Pydantic AI の公式ドキュメント「Deferred Tools」の Human-in-the-Loop Tool Approval を参考にしてください：https://pydantic.dev/docs/ai/tools-toolsets/deferred-tools/
 
-### How to Approach Advanced Option (a): Rebuild with ADK
+### 発展（a）の進め方：ADK で作り直す
 
-Keep the exercise agent's instructions and tools, and rewrite only the agent assembly using ADK.
+演習のエージェントと同じ指示とツールを使い、エージェントを組み立てる部分だけを ADK で書き直します。
 
-| Scope | Details |
+| 範囲 | 内容 |
 |---|---|
-| Reuse | `INSTRUCTIONS` from `app/agent.py`, and `search_glossary` and `get_lecture_summary` from `app/tools.py` (also `make_quiz` if you created it during the exercises) |
-| Write | Create `agent.py` (the code below) and `__init__.py` (the single line `from . import agent`) in `adk_agent/glossary_agent/` |
-| Not required | Command features such as `--trace`, tests, or tools requiring approval. Leave the files in `app/` unchanged |
-| Compare | The code (how instructions and tools are passed) and differences in answers to the same questions used in the exercises |
+| そのまま使う | `app/agent.py` の `INSTRUCTIONS` と、`app/tools.py` の `search_glossary`・`get_lecture_summary`（演習で `make_quiz` を作った人は `make_quiz` も） |
+| 新しく書く | `adk_agent/glossary_agent/` フォルダに `agent.py`（下のコード）と `__init__.py`（中身は `from . import agent` の1行）を作ります |
+| 作らなくてよい | `--trace` などのコマンドの機能、テスト、承認付きのツール。`app/` のファイルは変えません |
+| 比べること | 書き方（指示とツールの渡し方）と、演習と同じ質問への回答の違い |
 
-Structure of `adk_agent/glossary_agent/agent.py`:
+`adk_agent/glossary_agent/agent.py` の形：
 
 ```python
 from google.adk.agents import Agent
@@ -169,45 +169,45 @@ root_agent = Agent(
     model="gemini-3.5-flash-lite",
     name="glossary_agent",
     instruction=INSTRUCTIONS,
-    tools=[...],  # Tools used in the exercises
+    tools=[...],  # 演習で使ったツール
 )
 ```
 
-Run the following command from the repository root:
+動かすときは、リポジトリの直下で次を実行します。
 
 ```bash
 PYTHONPATH=. uv run --with google-adk adk run adk_agent/glossary_agent
 ```
 
-- `adk run` provides a terminal conversation. Type a question and press Enter to receive an answer. Type `exit` to finish
-- `uv run --with google-adk` temporarily adds ADK to the course environment for this run. It does not change `pyproject.toml` or `uv.lock`
-- `PYTHONPATH=.` is needed to import the `app` folder from the repository root
-- The API key comes from the existing Codespaces secret `GEMINI_API_KEY`
-- Downloading ADK takes about one minute on the first run
+- `adk run` はターミナルで対話する方法です。質問を入力して Enter を押すと回答が返ります。終わるときは `exit` と入力します
+- `uv run --with google-adk` は、講座の環境に ADK を一時的に足して実行する方法です。`pyproject.toml` や `uv.lock` は変わりません
+- `PYTHONPATH=.` は、リポジトリ直下の `app` フォルダを読み込むために必要です
+- API キーは、Codespaces secret の `GEMINI_API_KEY` がそのまま使われます
+- 初回は ADK の取得に1分ほどかかります
 
-Ask the same questions as in the exercises, and record differences in the code and answers compared with the Pydantic AI version.
+演習と同じ質問を投げ、Pydantic AI 版との書き方の違いと、回答の違いを記録しましょう。
 
-ADK 2.0 introduced major changes. Articles on the web may contain outdated information that does not account for these changes, so following the official documentation should help avoid implementation mistakes.
+ADK は 2.0 で大きな変更がありました。Web 上の紹介記事などでは、変更に対応できていない古い情報が含まれることもあるため、公式ドキュメントの内容を参考に実装すると間違いが減ると思います。
 
-- Official documentation: https://adk.dev/
+- 公式ドキュメント：https://adk.dev/
 
-### How to Approach Advanced Option (b): Run Pi in Codespaces
+### 発展（b）の進め方：Pi を Codespaces で動かす
 
-Pi is a coding agent that edits files and runs commands without requesting confirmation. Try it inside Codespaces rather than on your own PC.
+Pi は、ファイルの書き換えやコマンドの実行を、確認を求めずに行うコーディングエージェントです。自分の PC ではなく、Codespaces の中で試してください。
 
-1. **Install**: run the following in the Codespaces terminal
+1. **インストールする**：Codespaces のターミナルで次を実行します
 
    ```bash
    npm install -g --ignore-scripts @earendil-works/pi-coding-agent
    ```
 
-2. **Start**: type `pi` in the terminal
-3. **Configure the model**: type `/model` inside Pi and select a Gemini model. The existing Codespaces secret `GEMINI_API_KEY` supplies the API key
-4. **Compare**: Pi's system prompt is in `packages/coding-agent/src/core/system-prompt.ts` in the public repository https://github.com/earendil-works/pi. Compare it with your `INSTRUCTIONS` to see what is included and omitted
+2. **起動する**：ターミナルで `pi` と入力します
+3. **モデルを設定する**：Pi の中で `/model` と入力し、Gemini のモデルを選びます。API キーは、Codespaces secret の `GEMINI_API_KEY` がそのまま使われます
+4. **比べる**：Pi のシステムプロンプトは、公開リポジトリ https://github.com/earendil-works/pi の `packages/coding-agent/src/core/system-prompt.ts` にあります。自分の `INSTRUCTIONS` と比べ、何が書かれていて、何が書かれていないかを見てみましょう
 
-- Official Pi documentation: https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs
+- Pi の公式ドキュメント：https://github.com/earendil-works/pi/tree/main/packages/coding-agent/docs
 
-## References
+## 参考
 
 - Pydantic AI: https://pydantic.dev/docs/ai/
 - ADK: https://adk.dev/
